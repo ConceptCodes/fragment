@@ -1,0 +1,360 @@
+package components
+
+templ FileExplorer(language string) {
+  <aside id="file-explorer" class="w-56 min-w-40 max-w-80 border-r border-white/10 flex flex-col shrink-0 bg-black/40 relative select-none">
+    <!-- Search at top -->
+    <div class="p-2 border-b border-white/10">
+      <div class="flex items-center gap-2 px-2 py-1.5 rounded bg-white/5 border border-white/10 hover:border-white/20 transition-colors cursor-text" onclick="this.querySelector('input').focus()">
+        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-white/40 shrink-0">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input type="text" placeholder="Search files..." class="flex-1 bg-transparent text-[10px] text-white placeholder-white/40 outline-none" id="file-search" />
+        <span class="text-[9px] text-white/30 border border-white/20 rounded px-1">⌘K</span>
+      </div>
+    </div>
+
+    <!-- Explorer Header with actions -->
+    <div class="h-8 flex items-center justify-between px-3 border-b border-white/10">
+      <span class="text-[10px] font-semibold tracking-widest uppercase text-white/50">Explorer</span>
+      <div class="flex items-center gap-0.5">
+        <button onclick="createNewItem('file')" class="p-1 text-white/30 hover:text-white/60 hover:bg-white/10 rounded transition-colors" title="New File">
+          <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="12" y1="18" x2="12" y2="12"></line>
+            <line x1="9" y1="15" x2="15" y2="15"></line>
+          </svg>
+        </button>
+        <button onclick="createNewItem('folder')" class="p-1 text-white/30 hover:text-white/60 hover:bg-white/10 rounded transition-colors" title="New Folder">
+          <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+            <line x1="12" y1="11" x2="12" y2="17"></line>
+            <line x1="9" y1="14" x2="15" y2="14"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- File Tree -->
+    <div id="file-tree" class="flex-1 overflow-auto py-1">
+      <!-- Project Root -->
+      <div class="file-folder" data-path="project" data-expanded="true">
+        <div class="group relative">
+          <button class="folder-toggle w-full flex items-center gap-2 px-3 py-1 text-xs text-white/70 hover:bg-white/5 transition-colors" onclick="toggleFolder(this)">
+            <svg class="folder-chevron text-white/40 transition-transform rotate-90" xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+            <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-cyan-400">
+              <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+            </svg>
+            <span class="font-medium">project</span>
+          </button>
+        </div>
+
+        <!-- Folder contents -->
+        <div class="folder-contents ml-4 border-l border-white/5">
+          <!-- Main file - active by default -->
+          <div class="group relative">
+            <button class="file-item w-full flex items-center justify-between pr-2 py-1 text-xs bg-white/10 text-white border-l-2 border-violet-500" data-path="project/main.{ getFileExtension(language) }" data-active="true" onclick="selectFile(this)">
+              <div class="flex items-center gap-2 pl-3">
+                @fileIcon(language)
+                <span>main.{ getFileExtension(language) }</span>
+              </div>
+            </button>
+            <!-- No delete for main file to avoid empty state issues in demo -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Resize handle -->
+    <div id="explorer-resize" class="absolute right-0 top-0 bottom-0 w-1 cursor-col-resize hover:bg-violet-500/50 transition-colors z-10"></div>
+
+    <!-- New file/folder input modal -->
+    <div id="new-item-modal" class="hidden absolute inset-x-0 top-20 mx-2 bg-zinc-900 border border-white/10 rounded-lg shadow-xl z-20">
+      <div class="p-3 space-y-2">
+        <div class="flex items-center gap-2">
+          <span id="new-item-icon" class="text-white/60"></span>
+          <span id="new-item-label" class="text-xs font-medium text-white/80"></span>
+        </div>
+        <input 
+          type="text" 
+          id="new-item-input" 
+          placeholder="Enter name..."
+          class="w-full px-3 py-2 bg-black/50 border border-white/10 rounded text-sm text-white placeholder-white/30 focus:outline-none focus:ring-1 focus:ring-violet-500/50"
+          onkeydown="handleNewItemKeydown(event)"
+        />
+        <div class="flex justify-end gap-2 text-[10px]">
+          <button onclick="closeNewItemModal()" class="px-3 py-1 text-white/60 hover:text-white transition-colors">Cancel</button>
+          <button onclick="confirmNewItem()" class="px-3 py-1 bg-violet-600 text-white rounded hover:bg-violet-500 transition-colors">Create</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Delete confirmation modal -->
+    <div id="delete-confirm-modal" class="hidden absolute inset-x-0 top-20 mx-2 bg-zinc-900 border border-white/10 rounded-lg shadow-xl z-20">
+      <div class="p-4 space-y-4">
+        <div class="flex items-start gap-3">
+          <div class="p-2 bg-red-500/10 rounded text-red-500">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 6h18"></path>
+              <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path>
+              <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path>
+            </svg>
+          </div>
+          <div class="space-y-1">
+            <h4 class="text-sm font-semibold text-white">Delete Item?</h4>
+            <p class="text-xs text-white/40 leading-relaxed">Are you sure you want to delete <span id="delete-item-name" class="text-white/80 font-mono"></span>? This action cannot be undone.</p>
+          </div>
+        </div>
+        <div class="flex justify-end gap-2">
+          <button onclick="closeDeleteModal()" class="px-4 py-1.5 text-xs text-white/60 hover:text-white transition-colors">Cancel</button>
+          <button onclick="confirmDelete()" class="px-4 py-1.5 text-xs bg-red-600 text-white rounded hover:bg-red-500 transition-colors font-medium">Delete</button>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <script>
+    // File explorer state
+    let newItemType = 'file';
+    let itemToDelete = null;
+
+    // Resize functionality
+    (function() {
+      const explorer = document.getElementById('file-explorer');
+      const resizeHandle = document.getElementById('explorer-resize');
+      let isResizing = false;
+      let startX, startWidth;
+
+      resizeHandle.addEventListener('mousedown', (e) => {
+        isResizing = true;
+        startX = e.clientX;
+        startWidth = explorer.offsetWidth;
+        document.body.style.cursor = 'col-resize';
+        document.body.style.userSelect = 'none';
+        resizeHandle.classList.add('bg-violet-500');
+      });
+
+      document.addEventListener('mousemove', (e) => {
+        if (!isResizing) return;
+        const width = startWidth + (e.clientX - startX);
+        if (width >= 160 && width <= 320) {
+          explorer.style.width = width + 'px';
+        }
+      });
+
+      document.addEventListener('mouseup', () => {
+        if (isResizing) {
+          isResizing = false;
+          document.body.style.cursor = '';
+          document.body.style.userSelect = '';
+          resizeHandle.classList.remove('bg-violet-500');
+        }
+      });
+    })();
+
+    // Toggle folder expand/collapse
+    function toggleFolder(button) {
+      const folder = button.closest('.file-folder');
+      const contents = folder.querySelector('.folder-contents');
+      const chevron = button.querySelector('.folder-chevron');
+      const isExpanded = folder.dataset.expanded === 'true';
+
+      if (isExpanded) {
+        contents.style.display = 'none';
+        chevron.classList.remove('rotate-90');
+        folder.dataset.expanded = 'false';
+      } else {
+        contents.style.display = 'block';
+        chevron.classList.add('rotate-90');
+        folder.dataset.expanded = 'true';
+      }
+    }
+
+    // Select a file
+    function selectFile(fileElement) {
+      document.querySelectorAll('.file-item').forEach(item => {
+        item.classList.remove('bg-white/10', 'text-white', 'border-l-2', 'border-violet-500');
+        item.classList.add('text-white/50', 'hover:bg-white/5', 'hover:text-white/70');
+        item.dataset.active = 'false';
+      });
+
+      fileElement.classList.add('bg-white/10', 'text-white', 'border-l-2', 'border-violet-500');
+      fileElement.classList.remove('text-white/50', 'hover:bg-white/5', 'hover:text-white/70');
+      fileElement.dataset.active = 'true';
+
+      const fileName = fileElement.querySelector('span').textContent;
+      const tabText = document.querySelector('.tab-filename');
+      if (tabText) {
+        tabText.textContent = fileName;
+      }
+
+      window.dispatchEvent(new CustomEvent('file-selected', { 
+        detail: { path: fileElement.dataset.path, name: fileName }
+      }));
+    }
+
+    // New item creation
+    function createNewItem(type) {
+      newItemType = type;
+      const modal = document.getElementById('new-item-modal');
+      const icon = document.getElementById('new-item-icon');
+      const label = document.getElementById('new-item-label');
+      const input = document.getElementById('new-item-input');
+
+      if (type === 'file') {
+        icon.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>';
+        label.textContent = 'New File';
+        input.placeholder = 'filename.ext';
+      } else {
+        icon.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>';
+        label.textContent = 'New Folder';
+        input.placeholder = 'folder-name';
+      }
+
+      modal.classList.remove('hidden');
+      input.value = '';
+      input.focus();
+    }
+
+    function closeNewItemModal() {
+      document.getElementById('new-item-modal').classList.add('hidden');
+    }
+
+    function handleNewItemKeydown(event) {
+      if (event.key === 'Enter') confirmNewItem();
+      else if (event.key === 'Escape') closeNewItemModal();
+    }
+
+    function confirmNewItem() {
+      const input = document.getElementById('new-item-input');
+      const name = input.value.trim();
+      if (!name) return;
+
+      const projectFolder = document.querySelector('.folder-contents');
+      
+      const itemGroup = document.createElement('div');
+      itemGroup.className = 'group relative';
+
+      if (newItemType === 'file') {
+        const ext = name.split('.').pop().toLowerCase();
+        let iconColor = 'text-white/40';
+        if (['js', 'jsx'].includes(ext)) iconColor = 'text-amber-400';
+        else if (['ts', 'tsx'].includes(ext)) iconColor = 'text-blue-400';
+        else if (['py'].includes(ext)) iconColor = 'text-yellow-400';
+        else if (['go'].includes(ext)) iconColor = 'text-cyan-400';
+        else if (['json'].includes(ext)) iconColor = 'text-emerald-400';
+
+        itemGroup.innerHTML = `
+          <button class="file-item w-full flex items-center justify-between pr-2 py-1 text-xs text-white/50 hover:bg-white/5 hover:text-white/70 transition-colors" data-path="project/${name}" onclick="selectFile(this)">
+            <div class="flex items-center gap-2 pl-3">
+              <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="${iconColor}">
+                <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+              </svg>
+              <span>${name}</span>
+            </div>
+          </button>
+          <button onclick="requestDelete(this.closest('.group'), '${name}')" class="hidden group-hover:flex absolute right-2 top-1.5 p-0.5 text-white/20 hover:text-red-400 transition-colors">
+            <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"></path><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path></svg>
+          </button>
+        `;
+        projectFolder.appendChild(itemGroup);
+        selectFile(itemGroup.querySelector('.file-item'));
+      } else {
+        itemGroup.innerHTML = `
+          <div class="file-folder" data-path="project/${name}" data-expanded="true">
+            <button class="folder-toggle w-full flex items-center gap-2 px-3 py-1 text-xs text-white/50 hover:bg-white/5 hover:text-white/70 transition-colors" onclick="toggleFolder(this)">
+              <svg class="folder-chevron text-white/40 transition-transform rotate-90" xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="9 18 15 12 9 6"></polyline>
+              </svg>
+              <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-cyan-400">
+                <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+              </svg>
+              <span class="font-medium">${name}</span>
+            </button>
+            <div class="folder-contents ml-4 border-l border-white/5"></div>
+          </div>
+          <button onclick="requestDelete(this.closest('.group'), '${name}')" class="hidden group-hover:flex absolute right-2 top-1.5 p-0.5 text-white/20 hover:text-red-400 transition-colors">
+            <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"></path><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path></svg>
+          </button>
+        `;
+        projectFolder.appendChild(itemGroup);
+      }
+      closeNewItemModal();
+    }
+
+    // Delete functionality
+    function requestDelete(element, name) {
+      itemToDelete = element;
+      document.getElementById('delete-item-name').textContent = name;
+      document.getElementById('delete-confirm-modal').classList.remove('hidden');
+    }
+
+    function closeDeleteModal() {
+      document.getElementById('delete-confirm-modal').classList.add('hidden');
+      itemToDelete = null;
+    }
+
+    function confirmDelete() {
+      if (itemToDelete) {
+        // If the item was active, reset tab
+        const fileItem = itemToDelete.querySelector('.file-item');
+        if (fileItem && fileItem.dataset.active === 'true') {
+          const tabText = document.querySelector('.tab-filename');
+          if (tabText) tabText.textContent = 'No file open';
+        }
+        itemToDelete.remove();
+      }
+      closeDeleteModal();
+    }
+
+    // Search and shortcuts
+    document.getElementById('file-search').addEventListener('input', function(e) {
+      const query = e.target.value.toLowerCase();
+      document.querySelectorAll('#file-tree .group').forEach(group => {
+        const text = group.textContent.toLowerCase();
+        group.style.display = text.includes(query) ? '' : 'none';
+      });
+    });
+
+    document.addEventListener('keydown', function(e) {
+      if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+        e.preventDefault();
+        document.getElementById('file-search').focus();
+      }
+    });
+  </script>
+}
+
+templ fileIcon(language string) {
+  switch language {
+    case "go":
+      <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-cyan-400">
+        <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"></path>
+        <polyline points="14 2 14 8 20 8"></polyline>
+      </svg>
+    case "python":
+      <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-yellow-400">
+        <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"></path>
+        <polyline points="14 2 14 8 20 8"></polyline>
+      </svg>
+    default:
+      <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-amber-400">
+        <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"></path>
+        <polyline points="14 2 14 8 20 8"></polyline>
+      </svg>
+  }
+}
+
+func getFileExtension(language string) string {
+  switch language {
+    case "go": return "go"
+    case "python": return "py"
+    case "javascript": return "js"
+    case "typescript": return "ts"
+    default: return "txt"
+  }
+}

@@ -1,124 +1,84 @@
 package components
 
 templ ChatSidebar() {
-  <div class="w-72 bg-editor-sidebar border-l border-gray-800 flex flex-col">
-    <div class="p-3 border-b border-gray-800 flex justify-between items-center">
-      <h2 class="font-semibold">CHAT</h2>
-      <button class="text-gray-400 hover:text-white">
-        <i class="fas fa-cog text-xs"></i>
-      </button>
+  <aside id="chat-sidebar" class="w-80 border-l border-white/10 shrink-0 bg-black/40 flex flex-col transition-all duration-300">
+    <div class="h-12 flex items-center justify-between px-4 border-b border-white/10 shrink-0">
+      <div class="flex items-center gap-2">
+        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-violet-400">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+        </svg>
+        <span class="text-xs font-semibold tracking-widest uppercase text-white/50">Chat</span>
+      </div>
+      <div class="flex items-center gap-1">
+        <button class="p-1.5 text-white/30 hover:text-white/60 hover:bg-white/10 rounded transition-colors" title="Settings">
+          <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+        <button id="close-chat" onclick="toggleChat()" class="p-1.5 text-white/30 hover:text-white/60 hover:bg-white/10 rounded transition-colors" title="Collapse Chat">
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
     </div>
     
     <!-- Chat Messages -->
-    <div class="flex-1 overflow-y-auto p-3 space-y-4">
-      <div class="flex items-start">
-        <div class="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center text-white mr-2 flex-shrink-0">JD</div>
-        <div>
-          <div class="flex items-center">
-            <span class="font-medium text-sm">John Doe</span>
-            <span class="text-xs text-gray-400 ml-2">10:23 AM</span>
+    <div id="chat-messages" class="flex-1 overflow-y-auto p-4 space-y-4 scrollbar-thin scrollbar-thumb-white/10 hover:scrollbar-thumb-white/20">
+      <div class="flex items-start gap-3">
+        <div class="w-7 h-7 rounded bg-blue-500/20 border border-blue-500/30 flex items-center justify-center text-blue-400 text-[10px] font-bold shrink-0">JD</div>
+        <div class="space-y-1">
+          <div class="flex items-center gap-2">
+            <span class="text-[11px] font-bold text-white/90">John Doe</span>
+            <span class="text-[9px] text-white/30">10:23 AM</span>
           </div>
-          <p class="text-sm mt-1">I've started working on the authentication module. Can someone review my code?</p>
+          <p class="text-[11px] leading-relaxed text-white/70 bg-white/5 rounded-lg rounded-tl-none p-2 border border-white/5">I've started working on the authentication module. Can someone review my code?</p>
         </div>
       </div>
       
-      <div class="flex items-start">
-        <div class="w-8 h-8 rounded-full bg-green-600 flex items-center justify-center text-white mr-2 flex-shrink-0">AS</div>
-        <div>
-          <div class="flex items-center">
-            <span class="font-medium text-sm">Alice Smith</span>
-            <span class="text-xs text-gray-400 ml-2">10:25 AM</span>
+      <div class="flex items-start gap-3">
+        <div class="w-7 h-7 rounded bg-green-500/20 border border-green-500/30 flex items-center justify-center text-green-400 text-[10px] font-bold shrink-0">AS</div>
+        <div class="space-y-1">
+          <div class="flex items-center gap-2">
+            <span class="text-[11px] font-bold text-white/90">Alice Smith</span>
+            <span class="text-[9px] text-white/30">10:25 AM</span>
           </div>
-          <p class="text-sm mt-1">Sure, I can take a look. Have you pushed it to the repo yet?</p>
-        </div>
-      </div>
-      
-      <div class="flex items-start">
-        <div class="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center text-white mr-2 flex-shrink-0">JD</div>
-        <div>
-          <div class="flex items-center">
-            <span class="font-medium text-sm">John Doe</span>
-            <span class="text-xs text-gray-400 ml-2">10:26 AM</span>
-          </div>
-          <p class="text-sm mt-1">Not yet, I'm still working on it. I'll share the code here in a bit.</p>
-        </div>
-      </div>
-      
-      <div class="flex items-start">
-        <div class="w-8 h-8 rounded-full bg-purple-600 flex items-center justify-center text-white mr-2 flex-shrink-0">BJ</div>
-        <div>
-          <div class="flex items-center">
-            <span class="font-medium text-sm">Bob Johnson</span>
-            <span class="text-xs text-gray-400 ml-2">10:30 AM</span>
-          </div>
-          <p class="text-sm mt-1">I've been working on the UI components. Check out the new button styles I added.</p>
-        </div>
-      </div>
-      
-      <div class="flex items-start">
-        <div class="w-8 h-8 rounded-full bg-green-600 flex items-center justify-center text-white mr-2 flex-shrink-0">AS</div>
-        <div>
-          <div class="flex items-center">
-            <span class="font-medium text-sm">Alice Smith</span>
-            <span class="text-xs text-gray-400 ml-2">10:32 AM</span>
-          </div>
-          <p class="text-sm mt-1">They look great! I especially like the hover effects.</p>
-        </div>
-      </div>
-      
-      <div class="flex items-start">
-        <div class="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center text-white mr-2 flex-shrink-0">JD</div>
-        <div>
-          <div class="flex items-center">
-            <span class="font-medium text-sm">John Doe</span>
-            <span class="text-xs text-gray-400 ml-2">10:35 AM</span>
-          </div>
-          <p class="text-sm mt-1">I'm having an issue with the authentication flow. When a user logs in, the token isn't being stored correctly.</p>
-        </div>
-      </div>
-      
-      <div class="flex items-start">
-        <div class="w-8 h-8 rounded-full bg-purple-600 flex items-center justify-center text-white mr-2 flex-shrink-0">BJ</div>
-        <div>
-          <div class="flex items-center">
-            <span class="font-medium text-sm">Bob Johnson</span>
-            <span class="text-xs text-gray-400 ml-2">10:37 AM</span>
-          </div>
-          <p class="text-sm mt-1">Are you using localStorage or cookies? We should probably use httpOnly cookies for better security.</p>
-        </div>
-      </div>
-      
-      <div class="flex items-start">
-        <div class="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center text-white mr-2 flex-shrink-0">JD</div>
-        <div>
-          <div class="flex items-center">
-            <span class="font-medium text-sm">John Doe</span>
-            <span class="text-xs text-gray-400 ml-2">10:40 AM</span>
-          </div>
-          <p class="text-sm mt-1">Good point. I'm using localStorage right now, but I'll switch to httpOnly cookies.</p>
+          <p class="text-[11px] leading-relaxed text-white/70 bg-white/5 rounded-lg rounded-tl-none p-2 border border-white/5">Sure, I can take a look. Have you pushed it to the repo yet?</p>
         </div>
       </div>
     </div>
     
-    <!-- Chat Input -->
-    <div class="p-3 border-t border-gray-800">
-      <div class="flex items-center">
-        <input type="text" placeholder="Type a message..." 
-              class="flex-grow px-3 py-2 bg-editor-bg border border-gray-700 rounded-l-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
-        <button class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded-r-md">
-          <i class="fas fa-paper-plane"></i>
-        </button>
-      </div>
-      <div class="flex justify-between mt-2 text-xs text-gray-400">
-        <div class="flex space-x-2">
-          <button class="hover:text-white"><i class="far fa-smile"></i></button>
-          <button class="hover:text-white"><i class="fas fa-paperclip"></i></button>
-          <button class="hover:text-white"><i class="fas fa-code"></i></button>
+    <!-- Chat Input Area -->
+    <div class="p-3 border-t border-white/10 bg-black/20">
+      <div class="relative flex flex-col gap-2">
+        <div class="flex items-center gap-2">
+           <input type="text" id="chat-username" placeholder="Name" class="w-16 bg-white/5 border border-white/10 rounded px-2 py-1 text-[10px] text-white outline-none focus:border-violet-500/50 transition-colors" />
+           <div class="flex-1 h-px bg-white/5"></div>
         </div>
-        <div>
-          <span class="text-xs">Press Enter to send</span>
+        <div class="relative items-center flex">
+          <input type="text" id="chat-input-msg" placeholder="Type a message..." 
+                class="w-full pl-3 pr-10 py-2 bg-white/5 border border-white/10 rounded-lg text-xs text-white placeholder-white/30 outline-none focus:border-violet-500/50 transition-colors">
+          <button id="send-chat-msg" class="absolute right-1.5 p-1.5 text-violet-400 hover:text-violet-300 transition-colors">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="22" y1="2" x2="11" y2="13"></line>
+              <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+            </svg>
+          </button>
+        </div>
+        <div class="flex items-center justify-between px-1">
+          <div class="flex items-center gap-2">
+            <button class="text-white/30 hover:text-white/60 transition-colors" title="Emoji">
+              <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M8 14s1.5 2 4 2 4-2 4-2"></path><line x1="9" y1="9" x2="9.01" y2="9"></line><line x1="15" y1="9" x2="15.01" y2="9"></line></svg>
+            </button>
+            <button class="text-white/30 hover:text-white/60 transition-colors" title="Attach">
+              <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path></svg>
+            </button>
+          </div>
+          <span class="text-[9px] text-white/20">Press Enter to send</span>
         </div>
       </div>
     </div>
-  </div>
+  </aside>
 }
