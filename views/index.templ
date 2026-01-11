@@ -23,16 +23,19 @@ templ Index(data models.HomeData) {
               FAQ
             </a>
           </nav>
-          <div class="flex items-center gap-4">
-            <button hx-post="/session" class="px-4 py-2 bg-white text-black text-xs font-semibold tracking-widest uppercase hover:bg-white/90 transition-colors">
-              Start
-            </button>
-          </div>
+           <div class="flex items-center gap-4">
+             <button onclick="document.getElementById('start-modal').showModal()" class="px-4 py-2 bg-white text-black text-xs font-semibold tracking-widest uppercase hover:bg-white/90 transition-colors">
+               Start Coding Free
+             </button>
+           </div>
+
+       @StartModal()
         </div>
       </header>
 
-      <!-- Hero Section with dot grid background -->
-      <section class="relative py-32 md:py-48 border-b border-white/10 dot-grid">
+       <!-- Hero Section with dot grid background -->
+       <section class="relative py-32 md:py-48 border-b border-white/10 dot-grid">
+         @StartModal()
         <div class="container mx-auto">
           <div class="max-w-5xl mx-auto text-center space-y-8 px-4">
             <div class="inline-block">
@@ -286,7 +289,7 @@ templ Index(data models.HomeData) {
             <div class="bg-black p-8 border-b border-white/10 last:border-0">
               <h3 class="font-semibold mb-3 text-white">What languages and frameworks are supported?</h3>
               <p class="text-white/60 text-sm leading-relaxed">
-                Fragment supports all major programming languages and frameworks including JavaScript, Python, Ruby, Java, Go, React, Vue, Angular, and many more.
+                Fragment currently supports JavaScript/TypeScript, Python, and Go.
               </p>
             </div>
 

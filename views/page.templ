@@ -7,6 +7,7 @@ templ Page() {
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>Fragment - Collaborative IDE</title>
+        <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-eval' 'unsafe-inline' https://unpkg.com https://cdn.tailwindcss.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: https:; connect-src 'self' ws: wss:;"/>
         <link rel="stylesheet" href="/public/output.css"/>
         <script src="https://unpkg.com/lucide@latest"></script>
         <script src="https://cdn.tailwindcss.com"></script>
@@ -14,16 +15,80 @@ templ Page() {
       </head>
       <body class="min-h-screen flex flex-col">
         { children... }
+        <div id="toast-container" class="fixed bottom-4 right-4 z-[100] flex flex-col gap-2 pointer-events-none"></div>
       </body>
+      <style type="text/tailwindcss">
+        .toast {
+          @apply flex items-center gap-3 px-4 py-3 bg-zinc-900/90 backdrop-blur-md border border-white/10 rounded-xl shadow-2xl text-white min-w-[320px] pointer-events-auto;
+          animation: toast-in 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+          transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        
+        @keyframes toast-in {
+          from { transform: translateY(20px) scale(0.95); opacity: 0; }
+          to { transform: translateY(0) scale(1); opacity: 1; }
+        }
+
+        .toast-out {
+          transform: translateY(-20px) scale(0.95);
+          opacity: 0;
+        }
+
+        #toast-container > .toast:not(:last-child) {
+          @apply opacity-50 scale-95 -translate-y-2;
+          filter: blur(1px);
+        }
+      </style>
       <script>
         lucide.createIcons();
 
+        const toast = {
+          show(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toastEl = document.createElement('div');
+            toastEl.className = `toast`;
+            
+            let icon = '';
+            if (type === 'success') icon = '<i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>';
+            if (type === 'error') icon = '<i data-lucide="alert-circle" class="w-4 h-4 text-red-400"></i>';
+            
+            toastEl.innerHTML = `
+              <div class="flex-shrink-0">${icon}</div>
+              <span class="text-sm font-medium text-zinc-100">${message}</span>
+            `;
+            
+            container.appendChild(toastEl);
+            lucide.createIcons();
+
+            setTimeout(() => {
+              toastEl.classList.add('toast-out');
+              setTimeout(() => toastEl.remove(), 400);
+            }, 3000);
+          },
+          success(message) { this.show(message, 'success'); },
+          error(message) { this.show(message, 'error'); }
+        };
+
         function copyToClipboard(text) {
+          if (!text) {
+            const shareUrl = document.getElementById('share-url');
+            text = shareUrl ? shareUrl.value : window.location.href;
+          }
+          
           navigator.clipboard.writeText(text).then(() => {
-            console.log('Copied to clipboard');
+            toast.success('Link copied to clipboard');
           }).catch((error) => {
             console.error('Failed to copy to clipboard', error);
+            toast.error('Failed to copy link');
           });
+        }
+
+        function toggleModal() {
+          const modal = document.getElementById('shareModal');
+          if (modal) {
+            modal.classList.toggle('hidden');
+            document.body.style.overflow = modal.classList.contains('hidden') ? 'auto' : 'hidden';
+          }
         }
     </script>
 	</html>

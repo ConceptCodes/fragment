@@ -1,100 +1,165 @@
 package components
 
+import "strconv"
 
-templ ShareModal() {
-  <div id="shareModal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center modal-overlay">
-    <div class="bg-editor-sidebar rounded-lg shadow-lg w-full max-w-md p-6 modal-content">
-      <div class="flex justify-between items-center mb-4">
-        <h3 class="text-xl font-semibold text-white">Share Project</h3>
-        <button onclick="toggleModal()" class="text-gray-400 hover:text-white">
-          <i class="fas fa-times"></i>
-        </button>
-      </div>
-      <div class="mb-4">
-        <label class="block text-sm font-medium text-gray-300 mb-2">Project Link</label>
-        <div class="flex">
-          <input type="text" id="url" readonly 
-                 class="flex-grow px-3 py-2 bg-editor-bg border border-gray-600 rounded-l-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
-          <button class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded-r-md text-sm"
-                  onclick="copyToClipboard()">
-            <i class="fas fa-copy mr-1"></i> Copy
+templ ShareModal(sessionID string, capacity int, connectedUsers int) {
+  <div id="shareModal" class="hidden fixed inset-0 z-50">
+    <!-- Backdrop -->
+    <div class="absolute inset-0 bg-black/80 backdrop-blur-sm" onclick="toggleModal()"></div>
+    
+    <!-- Modal Content -->
+    <div class="absolute inset-0 flex items-center justify-center p-4">
+      <div class="relative w-full max-w-lg bg-zinc-950 border border-white/10 rounded-lg shadow-2xl overflow-hidden">
+        <!-- Header -->
+        <div class="flex items-center justify-between p-4 border-b border-white/10">
+          <div class="flex items-center gap-3">
+            <div class="w-8 h-8 rounded bg-gradient-to-br from-violet-500 to-fuchsia-500 flex items-center justify-center">
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-white">
+                <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path>
+                <polyline points="16 6 12 2 8 6"></polyline>
+                <line x1="12" y1="2" x2="12" y2="15"></line>
+              </svg>
+            </div>
+            <div>
+              <h3 class="text-lg font-semibold text-white">Share Session</h3>
+              <p class="text-xs text-white/40">Invite collaborators to code together</p>
+            </div>
+          </div>
+          <button onclick="toggleModal()" class="p-2 text-white/40 hover:text-white hover:bg-white/10 rounded transition-colors">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
           </button>
         </div>
-        <p class="text-xs text-gray-400 mt-1">Anyone with this link can view this project</p>
-      </div>
-      <div class="mb-4">
-        <label class="block text-sm font-medium text-gray-300 mb-2">Invite Collaborators</label>
-        <div class="flex mb-2">
-          <input type="email" placeholder="Email address" 
-                 class="flex-grow px-3 py-2 bg-editor-bg border border-gray-600 rounded-l-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
-          <select class="bg-editor-bg border border-gray-600 border-l-0 text-sm px-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
-            <option>Can edit</option>
-            <option>Can view</option>
-          </select>
-          <button class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded-r-md text-sm">
-            Invite
+
+        <!-- Content -->
+        <div class="p-4 space-y-6">
+          <!-- Capacity Info -->
+          if capacity > 0 {
+            <div class="flex items-center justify-between p-3 bg-white/5 rounded border border-white/5">
+              <div class="flex items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-white/40">
+                  <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+                  <circle cx="9" cy="7" r="4"></circle>
+                  <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+                  <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                </svg>
+                <span class="text-xs text-white/60">Session Capacity</span>
+              </div>
+              <span class="text-xs font-medium text-white">
+                <span id="modal-user-count">{ strconv.Itoa(connectedUsers) }</span> / { strconv.Itoa(capacity) } users
+              </span>
+            </div>
+          }
+
+          <!-- Share Link Section -->
+          <div class="space-y-3">
+            <label class="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-white/50">
+              <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+                <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+              </svg>
+              Session Link
+            </label>
+            <div class="flex gap-2">
+              <input 
+                type="text" 
+                id="share-url"
+                readonly 
+                class="flex-1 px-3 py-2.5 bg-black/50 border border-white/10 rounded text-sm text-white/70 font-mono focus:outline-none focus:ring-1 focus:ring-violet-500/50 focus:border-violet-500/50"
+                onfocus="this.select();"
+              />
+              <button 
+                id="copy-btn"
+                onclick="copyToClipboard()" 
+                class="flex items-center gap-2 px-4 py-2.5 bg-white text-black text-xs font-semibold uppercase tracking-wide hover:bg-white/90 transition-colors rounded"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                </svg>
+                Copy
+              </button>
+            </div>
+            <p class="text-[10px] text-white/30">Share this link with collaborators. All invited users have edit access.</p>
+          </div>
+
+          <!-- Active Collaborators -->
+          <div class="space-y-3">
+            <label class="flex items-center justify-between text-xs font-semibold uppercase tracking-widest text-white/50">
+              <span class="flex items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+                  <circle cx="9" cy="7" r="4"></circle>
+                  <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+                  <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                </svg>
+                Active Now
+              </span>
+              <span class="flex items-center gap-1.5 text-emerald-400 font-normal normal-case">
+                <span class="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse"></span>
+                Live
+              </span>
+            </label>
+            <div id="modal-collaborators" class="space-y-2 max-h-40 overflow-auto">
+              <!-- Collaborators will be populated dynamically -->
+              <div class="flex items-center justify-between p-3 bg-white/5 rounded border border-white/5">
+                <div class="flex items-center gap-3">
+                  <div class="w-8 h-8 rounded-full bg-gradient-to-br from-violet-500 to-fuchsia-500 flex items-center justify-center text-xs font-bold text-white">
+                    Y
+                  </div>
+                  <div>
+                    <p class="text-sm font-medium text-white">You</p>
+                    <p class="text-[10px] text-white/40">Session owner</p>
+                  </div>
+                </div>
+                <span class="px-2 py-0.5 bg-violet-500/20 text-violet-400 text-[10px] font-semibold uppercase tracking-wider rounded">Owner</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="flex items-center justify-end gap-3 p-4 border-t border-white/10 bg-black/20">
+          <button onclick="toggleModal()" class="px-4 py-2 bg-white text-black text-xs font-semibold uppercase tracking-wide hover:bg-white/90 transition-colors rounded">
+            Done
           </button>
         </div>
-      </div>
-      <div class="mb-4">
-        <label class="block text-sm font-medium text-gray-300 mb-2">Current Collaborators</label>
-        <div class="max-h-40 overflow-y-auto">
-          <div class="flex items-center justify-between py-2 border-b border-gray-700">
-            <div class="flex items-center">
-              <div class="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center text-white mr-2">JD</div>
-              <div>
-                <p class="text-sm font-medium">John Doe (You)</p>
-                <p class="text-xs text-gray-400">john@example.com</p>
-              </div>
-            </div>
-            <span class="text-xs bg-gray-700 px-2 py-1 rounded">Owner</span>
-          </div>
-          <div class="flex items-center justify-between py-2 border-b border-gray-700">
-            <div class="flex items-center">
-              <div class="w-8 h-8 rounded-full bg-green-600 flex items-center justify-center text-white mr-2">AS</div>
-              <div>
-                <p class="text-sm font-medium">Alice Smith</p>
-                <p class="text-xs text-gray-400">alice@example.com</p>
-              </div>
-            </div>
-            <div class="flex items-center">
-              <select class="bg-editor-bg text-xs border border-gray-600 rounded px-1 py-1 mr-2 focus:outline-none">
-                <option>Can edit</option>
-                <option>Can view</option>
-              </select>
-              <button class="text-gray-400 hover:text-white">
-                <i class="fas fa-times"></i>
-              </button>
-            </div>
-          </div>
-          <div class="flex items-center justify-between py-2">
-            <div class="flex items-center">
-              <div class="w-8 h-8 rounded-full bg-purple-600 flex items-center justify-center text-white mr-2">BJ</div>
-              <div>
-                <p class="text-sm font-medium">Bob Johnson</p>
-                <p class="text-xs text-gray-400">bob@example.com</p>
-              </div>
-            </div>
-            <div class="flex items-center">
-              <select class="bg-editor-bg text-xs border border-gray-600 rounded px-1 py-1 mr-2 focus:outline-none">
-                <option>Can edit</option>
-                <option selected>Can view</option>
-              </select>
-              <button class="text-gray-400 hover:text-white">
-                <i class="fas fa-times"></i>
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="flex justify-end">
-        <button onclick="toggleModal()" class="bg-gray-700 hover:bg-gray-600 text-white px-4 py-2 rounded-md text-sm mr-2">
-          Cancel
-        </button>
-        <button class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md text-sm">
-          Done
-        </button>
       </div>
     </div>
   </div>
+
+  <script>
+    // Set the URL when page loads
+    document.addEventListener('DOMContentLoaded', function() {
+      const shareUrl = document.getElementById('share-url');
+      if (shareUrl) {
+        shareUrl.value = window.location.href;
+      }
+    });
+
+    function toggleModal() {
+      const modal = document.getElementById('shareModal');
+      if (modal.classList.contains('hidden')) {
+        modal.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+      } else {
+        modal.classList.add('hidden');
+        document.body.style.overflow = 'auto';
+      }
+    }
+    
+    function copyToClipboard() {
+      const url = window.location.href;
+      navigator.clipboard.writeText(url).then(() => {
+        const button = document.getElementById('copy-btn');
+        const originalText = button.innerHTML;
+        button.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> Copied!';
+        setTimeout(() => {
+          button.innerHTML = originalText;
+        }, 2000);
+      });
+    }
+  </script>
 }
