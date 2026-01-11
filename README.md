@@ -1,12 +1,32 @@
-# Fragment - Go Web Application
+# Fragment - Collaborative IDE
 
-A Go web application built with Templ, Tailwind CSS, and HTMX.
+A high-performance, real-time collaborative coding environment built with Go, Templ + HTMX, and WebAssembly.
+
+## Features
+
+- **Real-time Collaboration**: Multi-user coding with live cursor tracking and presence.
+- **WebAssembly Runtime**: Secure client-side execution of Go code.
+- **Integrated Terminal**: Browser-based terminal with command history.
+- **File Explorer**: Full file tree management for multi-file projects.
+- **Live Chat**: Integrated team chat for session participants.
+- **Session Persistence**: Automatic saving of code, file tree, and chat history.
+- **Shareable Sessions**: One-click link sharing with "live" status indicators.
+
+## Tech Stack
+
+- **Backend**: Go 1.21+ (Gorilla Mux)
+- **Database**: PostgreSQL with GORM
+- **Frontend**: Templ (Server-Side Rendering) + Tailwind CSS v4
+- **Real-time**: Gorilla WebSocket
+- **Runtime**: WebAssembly (WASM)
+- **Dev Tools**: Air (Hot Reload), Docker (Sandboxed Compilation)
 
 ## Prerequisites
 
 - Go 1.21+
 - Bun (for Tailwind CSS)
 - PostgreSQL
+- Docker (for secure compilation)
 
 ## Setup
 
@@ -66,20 +86,15 @@ make start
 ├── cmd/           # Application entry points
 ├── config/        # Configuration files
 ├── internal/      # Private application code
-│   ├── handler/   # HTTP handlers
+│   ├── handler/   # HTTP handlers (View, API, Compile)
 │   ├── middleware/# HTTP middleware
-│   └── repository/# Data access layer
-├── pkg/           # Public libraries
-├── public/        # Static assets
+│   ├── models/    # Database models
+│   ├── repository/# Data access layer
+│   └── websocket/ # Real-time hub and handlers
+├── pkg/           # Public libraries (Storage, etc.)
+├── public/        # Static assets (WASM runtime, JS)
 ├── views/         # Templ templates
+│   ├── components/# Reusable UI components (Editor, Terminal, Chat)
+│   └── layouts/   # Page layouts
 └── main.go        # Application entry point
 ```
-
-## Tech Stack
-
-- **Backend**: Go with Gorilla Mux
-- **Templates**: Templ
-- **Styling**: Tailwind CSS v4
-- **Database**: PostgreSQL with GORM
-- **Hot Reload**: Air
-- **Logging**: Zerolog
