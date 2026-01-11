@@ -3,7 +3,7 @@ package main
 import (
 	"context"
 
-	"github.com/conceptcodes/fragment-go/cmd/api"
+	"github.com/conceptcodes/fragment-go/cmd/server"
 	"github.com/conceptcodes/fragment-go/config"
 	"github.com/conceptcodes/fragment-go/internal/repository"
 	"github.com/conceptcodes/fragment-go/pkg/logger"
@@ -30,7 +30,7 @@ func main() {
 
 	eventLogRepo := repository.NewEventLogRepository(gormDB)
 
-	apiServer := api.NewApi(
+	apiServer := server.NewApi(
 		cfg,
 		&logger,
 		gormDB,
