@@ -1,0 +1,124 @@
+package components
+
+templ ChatSidebar() {
+  <div class="w-72 bg-editor-sidebar border-l border-gray-800 flex flex-col">
+    <div class="p-3 border-b border-gray-800 flex justify-between items-center">
+      <h2 class="font-semibold">CHAT</h2>
+      <button class="text-gray-400 hover:text-white">
+        <i class="fas fa-cog text-xs"></i>
+      </button>
+    </div>
+    
+    <!-- Chat Messages -->
+    <div class="flex-1 overflow-y-auto p-3 space-y-4">
+      <div class="flex items-start">
+        <div class="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center text-white mr-2 flex-shrink-0">JD</div>
+        <div>
+          <div class="flex items-center">
+            <span class="font-medium text-sm">John Doe</span>
+            <span class="text-xs text-gray-400 ml-2">10:23 AM</span>
+          </div>
+          <p class="text-sm mt-1">I've started working on the authentication module. Can someone review my code?</p>
+        </div>
+      </div>
+      
+      <div class="flex items-start">
+        <div class="w-8 h-8 rounded-full bg-green-600 flex items-center justify-center text-white mr-2 flex-shrink-0">AS</div>
+        <div>
+          <div class="flex items-center">
+            <span class="font-medium text-sm">Alice Smith</span>
+            <span class="text-xs text-gray-400 ml-2">10:25 AM</span>
+          </div>
+          <p class="text-sm mt-1">Sure, I can take a look. Have you pushed it to the repo yet?</p>
+        </div>
+      </div>
+      
+      <div class="flex items-start">
+        <div class="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center text-white mr-2 flex-shrink-0">JD</div>
+        <div>
+          <div class="flex items-center">
+            <span class="font-medium text-sm">John Doe</span>
+            <span class="text-xs text-gray-400 ml-2">10:26 AM</span>
+          </div>
+          <p class="text-sm mt-1">Not yet, I'm still working on it. I'll share the code here in a bit.</p>
+        </div>
+      </div>
+      
+      <div class="flex items-start">
+        <div class="w-8 h-8 rounded-full bg-purple-600 flex items-center justify-center text-white mr-2 flex-shrink-0">BJ</div>
+        <div>
+          <div class="flex items-center">
+            <span class="font-medium text-sm">Bob Johnson</span>
+            <span class="text-xs text-gray-400 ml-2">10:30 AM</span>
+          </div>
+          <p class="text-sm mt-1">I've been working on the UI components. Check out the new button styles I added.</p>
+        </div>
+      </div>
+      
+      <div class="flex items-start">
+        <div class="w-8 h-8 rounded-full bg-green-600 flex items-center justify-center text-white mr-2 flex-shrink-0">AS</div>
+        <div>
+          <div class="flex items-center">
+            <span class="font-medium text-sm">Alice Smith</span>
+            <span class="text-xs text-gray-400 ml-2">10:32 AM</span>
+          </div>
+          <p class="text-sm mt-1">They look great! I especially like the hover effects.</p>
+        </div>
+      </div>
+      
+      <div class="flex items-start">
+        <div class="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center text-white mr-2 flex-shrink-0">JD</div>
+        <div>
+          <div class="flex items-center">
+            <span class="font-medium text-sm">John Doe</span>
+            <span class="text-xs text-gray-400 ml-2">10:35 AM</span>
+          </div>
+          <p class="text-sm mt-1">I'm having an issue with the authentication flow. When a user logs in, the token isn't being stored correctly.</p>
+        </div>
+      </div>
+      
+      <div class="flex items-start">
+        <div class="w-8 h-8 rounded-full bg-purple-600 flex items-center justify-center text-white mr-2 flex-shrink-0">BJ</div>
+        <div>
+          <div class="flex items-center">
+            <span class="font-medium text-sm">Bob Johnson</span>
+            <span class="text-xs text-gray-400 ml-2">10:37 AM</span>
+          </div>
+          <p class="text-sm mt-1">Are you using localStorage or cookies? We should probably use httpOnly cookies for better security.</p>
+        </div>
+      </div>
+      
+      <div class="flex items-start">
+        <div class="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center text-white mr-2 flex-shrink-0">JD</div>
+        <div>
+          <div class="flex items-center">
+            <span class="font-medium text-sm">John Doe</span>
+            <span class="text-xs text-gray-400 ml-2">10:40 AM</span>
+          </div>
+          <p class="text-sm mt-1">Good point. I'm using localStorage right now, but I'll switch to httpOnly cookies.</p>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Chat Input -->
+    <div class="p-3 border-t border-gray-800">
+      <div class="flex items-center">
+        <input type="text" placeholder="Type a message..." 
+              class="flex-grow px-3 py-2 bg-editor-bg border border-gray-700 rounded-l-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+        <button class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded-r-md">
+          <i class="fas fa-paper-plane"></i>
+        </button>
+      </div>
+      <div class="flex justify-between mt-2 text-xs text-gray-400">
+        <div class="flex space-x-2">
+          <button class="hover:text-white"><i class="far fa-smile"></i></button>
+          <button class="hover:text-white"><i class="fas fa-paperclip"></i></button>
+          <button class="hover:text-white"><i class="fas fa-code"></i></button>
+        </div>
+        <div>
+          <span class="text-xs">Press Enter to send</span>
+        </div>
+      </div>
+    </div>
+  </div>
+}

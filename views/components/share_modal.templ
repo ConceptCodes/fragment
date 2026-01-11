@@ -1,0 +1,100 @@
+package components
+
+
+templ ShareModal() {
+  <div id="shareModal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center modal-overlay">
+    <div class="bg-editor-sidebar rounded-lg shadow-lg w-full max-w-md p-6 modal-content">
+      <div class="flex justify-between items-center mb-4">
+        <h3 class="text-xl font-semibold text-white">Share Project</h3>
+        <button onclick="toggleModal()" class="text-gray-400 hover:text-white">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <div class="mb-4">
+        <label class="block text-sm font-medium text-gray-300 mb-2">Project Link</label>
+        <div class="flex">
+          <input type="text" id="url" readonly 
+                 class="flex-grow px-3 py-2 bg-editor-bg border border-gray-600 rounded-l-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+          <button class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded-r-md text-sm"
+                  onclick="copyToClipboard()">
+            <i class="fas fa-copy mr-1"></i> Copy
+          </button>
+        </div>
+        <p class="text-xs text-gray-400 mt-1">Anyone with this link can view this project</p>
+      </div>
+      <div class="mb-4">
+        <label class="block text-sm font-medium text-gray-300 mb-2">Invite Collaborators</label>
+        <div class="flex mb-2">
+          <input type="email" placeholder="Email address" 
+                 class="flex-grow px-3 py-2 bg-editor-bg border border-gray-600 rounded-l-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+          <select class="bg-editor-bg border border-gray-600 border-l-0 text-sm px-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option>Can edit</option>
+            <option>Can view</option>
+          </select>
+          <button class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded-r-md text-sm">
+            Invite
+          </button>
+        </div>
+      </div>
+      <div class="mb-4">
+        <label class="block text-sm font-medium text-gray-300 mb-2">Current Collaborators</label>
+        <div class="max-h-40 overflow-y-auto">
+          <div class="flex items-center justify-between py-2 border-b border-gray-700">
+            <div class="flex items-center">
+              <div class="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center text-white mr-2">JD</div>
+              <div>
+                <p class="text-sm font-medium">John Doe (You)</p>
+                <p class="text-xs text-gray-400">john@example.com</p>
+              </div>
+            </div>
+            <span class="text-xs bg-gray-700 px-2 py-1 rounded">Owner</span>
+          </div>
+          <div class="flex items-center justify-between py-2 border-b border-gray-700">
+            <div class="flex items-center">
+              <div class="w-8 h-8 rounded-full bg-green-600 flex items-center justify-center text-white mr-2">AS</div>
+              <div>
+                <p class="text-sm font-medium">Alice Smith</p>
+                <p class="text-xs text-gray-400">alice@example.com</p>
+              </div>
+            </div>
+            <div class="flex items-center">
+              <select class="bg-editor-bg text-xs border border-gray-600 rounded px-1 py-1 mr-2 focus:outline-none">
+                <option>Can edit</option>
+                <option>Can view</option>
+              </select>
+              <button class="text-gray-400 hover:text-white">
+                <i class="fas fa-times"></i>
+              </button>
+            </div>
+          </div>
+          <div class="flex items-center justify-between py-2">
+            <div class="flex items-center">
+              <div class="w-8 h-8 rounded-full bg-purple-600 flex items-center justify-center text-white mr-2">BJ</div>
+              <div>
+                <p class="text-sm font-medium">Bob Johnson</p>
+                <p class="text-xs text-gray-400">bob@example.com</p>
+              </div>
+            </div>
+            <div class="flex items-center">
+              <select class="bg-editor-bg text-xs border border-gray-600 rounded px-1 py-1 mr-2 focus:outline-none">
+                <option>Can edit</option>
+                <option selected>Can view</option>
+              </select>
+              <button class="text-gray-400 hover:text-white">
+                <i class="fas fa-times"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="flex justify-end">
+        <button onclick="toggleModal()" class="bg-gray-700 hover:bg-gray-600 text-white px-4 py-2 rounded-md text-sm mr-2">
+          Cancel
+        </button>
+        <button class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md text-sm">
+          Done
+        </button>
+      </div>
+    </div>
+  </div>
+}

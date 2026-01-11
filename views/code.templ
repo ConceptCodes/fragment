@@ -1,0 +1,152 @@
+package views
+
+import (
+  "github.com/conceptcodes/fragment-go/internal/models"
+  "github.com/conceptcodes/fragment-go/views/components"
+)
+
+templ Code(data models.IdeData) {
+  @Page() {
+    <main class="bg-editor-bg text-editor-text h-screen flex flex-col overflow-hidden">
+      <!-- Share Modal (Hidden by default) -->
+      @components.ShareModal()
+
+      <!-- Header/Toolbar -->
+      <header class="bg-editor-header border-b border-gray-800 py-2 px-4">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center">
+            <div class="flex items-center mr-6">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-6 w-6 text-blue-500 mr-2">
+                <polyline points="16 18 22 12 16 6"></polyline>
+                <polyline points="8 6 2 12 8 18"></polyline>
+              </svg>
+              <span class="text-lg font-bold">Fragment</span>
+            </div>
+            <div class="flex space-x-4">
+              <button class="text-gray-400 hover:text-white text-sm">Run</button>
+              <button class="text-gray-400 hover:text-white text-sm">Help</button>
+            </div>
+          </div>
+          <div class="flex items-center space-x-3">
+            <div class="flex items-center">
+              <div class="w-2 h-2 bg-green-500 rounded-full mr-1"></div>
+              <span id="online-users" class="text-xs text-gray-400">0 online</span>
+            </div>
+            <button onclick="toggleModal()" class="bg-blue-600 hover:bg-blue-700 text-white text-sm px-3 py-1 rounded-md flex items-center">
+              <i class="fas fa-user-plus mr-1"></i> Share
+            </button>
+            <div id="user-list" class="flex -space-x-2">
+              <!-- User avatars will be appended here -->
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Content -->
+      <div class="flex-1 flex overflow-hidden">
+        <!-- Editor Area -->
+        <div class="flex-1 flex flex-col overflow-hidden">
+          <!-- Single Tab -->
+          // <div class="bg-editor-bg border-b border-gray-800 flex items-center px-4 py-2">
+          //   <i class="far fa-file-code text-blue-400 mr-2"></i>
+          //   <span>script.js</span>
+          // </div>
+          
+          <!-- Code Editor -->
+          @components.CodeEditor(data.SourceCode)
+          
+          <!-- Status Bar -->
+          <div class="bg-editor-header border-t border-gray-800 py-1 px-4 text-xs text-gray-400 flex justify-between">
+            <div class="flex items-center space-x-4">
+              <span>{data.Language}</span>
+              <span>UTF-8</span>
+              <span>LF</span>
+            </div>
+            <div class="flex items-center space-x-4">
+              <span>Ln 19, Col 28</span>
+              <span>Spaces: 2</span>
+              <div class="flex items-center">
+                <div class="w-2 h-2 bg-green-500 rounded-full mr-1"></div>
+                <span>Connected</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Chat Sidebar -->
+        // @components.ChatSidebar()
+
+      </div>
+
+      <!-- Prism.js Script -->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/line-numbers/prism-line-numbers.min.js"></script>
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-javascript.min.js"></script>
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-css.min.js"></script>
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-markup.min.js"></script>
+
+      <script>
+        // Initialize Prism.js
+        document.addEventListener('DOMContentLoaded', function() {
+          Prism.highlightAll();
+          
+          // Add cursor to the end of the code
+          const codeElement = document.querySelector('code.language-javascript');
+          if (codeElement) {
+            const cursorSpan = document.createElement('span');
+            cursorSpan.className = 'cursor';
+            codeElement.appendChild(cursorSpan);
+          }
+
+          // Establish WebSocket connection
+          const socket = new WebSocket(`ws://${window.location.host}/ws`);
+
+          socket.onmessage = function(event) {
+            const data = JSON.parse(event.data);
+            const onlineUsers = document.getElementById('online-users');
+            const userList = document.getElementById('user-list');
+
+            // Update the number of online users
+            onlineUsers.textContent = `${data.count} online`;
+
+            // Clear the current user list
+            userList.innerHTML = '';
+
+            // Add each user to the user list
+            data.connected_users.forEach(user => {
+              const userDiv = document.createElement('div');
+              userDiv.className = 'w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center text-white border-2 border-editor-header';
+              userDiv.textContent = user;
+              userList.appendChild(userDiv);
+            });
+          };
+        });
+
+        function toggleModal() {
+          const modal = document.getElementById('shareModal');
+          if (modal.classList.contains('hidden')) {
+            modal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+          } else {
+            modal.classList.add('hidden');
+            document.body.style.overflow = 'auto';
+          }
+        }
+        
+        function copyToClipboard() {
+          const linkInput = document.querySelector('input[readonly]');
+          linkInput.select();
+          document.execCommand('copy');
+          
+          // Show a temporary "Copied!" tooltip
+          const button = document.querySelector('button[onclick="copyToClipboard()"]');
+          const originalText = button.innerHTML;
+          button.innerHTML = '<i class="fas fa-check mr-1"></i> Copied!';
+          setTimeout(() => {
+            button.innerHTML = originalText;
+          }, 2000);
+        }
+      </script>
+    </main>
+  }
+}

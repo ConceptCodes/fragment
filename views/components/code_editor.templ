@@ -1,0 +1,12 @@
+package components
+
+templ CodeEditor(sourceCode string) {
+  <div class="flex-1 overflow-auto p-0 editor-container">
+    <pre class="line-numbers language-javascript" data-start="1">
+      <code class="language-javascript">
+        { sourceCode }
+        <span class="cursor"></span>
+      </code>
+    </pre>
+  </div>
+}
