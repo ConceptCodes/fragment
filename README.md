@@ -2,6 +2,8 @@
 
 A high-performance, real-time collaborative coding environment built with Go, Templ + HTMX, and WebAssembly.
 
+![Fragment](./public/preview.png)
+
 ## Features
 
 - **Real-time Collaboration**: Multi-user coding with live cursor tracking and presence.
