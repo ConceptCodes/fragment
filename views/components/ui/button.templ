@@ -1,0 +1,89 @@
+package ui
+
+import "strings"
+
+type ButtonVariant string
+
+const (
+	ButtonVariantPrimary   ButtonVariant = "primary"
+	ButtonVariantSecondary ButtonVariant = "secondary"
+	ButtonVariantGhost     ButtonVariant = "ghost"
+	ButtonVariantIcon      ButtonVariant = "icon"
+)
+
+type ButtonSize string
+
+const (
+	ButtonSizeSm ButtonSize = "sm"
+	ButtonSizeMd ButtonSize = "md"
+	ButtonSizeLg ButtonSize = "lg"
+)
+
+type ButtonProps struct {
+	Variant ButtonVariant
+	Size    ButtonSize
+	Class   string
+	Attrs   templ.Attributes
+  Type    string
+}
+
+func getButtonClasses(props ButtonProps) string {
+	classes := []string{
+		"inline-flex", "items-center", "justify-center", "rounded-lg", "font-semibold", "transition-colors",
+		"focus:outline-none", "focus:ring-2", "focus:ring-offset-2", "disabled:opacity-50", "disabled:pointer-events-none",
+	}
+
+	// Variants
+	switch props.Variant {
+	case ButtonVariantPrimary:
+		classes = append(classes, "bg-white", "text-black", "hover:bg-white/90", "focus:ring-white/20")
+	case ButtonVariantSecondary:
+		classes = append(classes, "bg-white/10", "text-white", "hover:bg-white/20", "focus:ring-white/20")
+	case ButtonVariantGhost:
+		classes = append(classes, "hover:bg-white/10", "text-white/70", "hover:text-white")
+	case ButtonVariantIcon:
+		classes = append(classes, "text-white/40", "hover:text-white", "hover:bg-white/10", "rounded")
+	default: // Default to primary if not specified, or handle as primary
+		classes = append(classes, "bg-white", "text-black", "hover:bg-white/90")
+	}
+
+	// Sizes
+	switch props.Size {
+	case ButtonSizeSm: // Tiny/Compact
+		if props.Variant == ButtonVariantIcon {
+			classes = append(classes, "p-1.5")
+		} else {
+			classes = append(classes, "px-3", "py-1.5", "text-xs")
+		}
+	case ButtonSizeLg:
+        if props.Variant == ButtonVariantIcon {
+			classes = append(classes, "p-3")
+		} else {
+		    classes = append(classes, "px-6", "py-3", "text-base")
+        }
+	default: // Md
+        if props.Variant == ButtonVariantIcon {
+			classes = append(classes, "p-2")
+		} else {
+		    classes = append(classes, "px-4", "py-2", "text-sm")
+        }
+	}
+
+	if props.Class != "" {
+		classes = append(classes, props.Class)
+	}
+
+	return strings.Join(classes, " ")
+}
+
+templ Button(props ButtonProps) {
+	<button
+		class={ getButtonClasses(props) }
+        if props.Type != "" {
+            type={ props.Type }
+        }
+		{ props.Attrs... }
+	>
+		{ children... }
+	</button>
+}

@@ -1,0 +1,41 @@
+package ui
+
+import "strings"
+
+type IconSize string
+
+const (
+	IconSizeSm IconSize = "sm" // 14px
+	IconSizeMd IconSize = "md" // 16px
+	IconSizeLg IconSize = "lg" // 24px
+)
+
+type IconProps struct {
+	Size  IconSize
+	Class string
+}
+
+func getIconClasses(props IconProps) string {
+	classes := []string{}
+	
+	switch props.Size {
+	case IconSizeSm:
+		classes = append(classes, "w-3.5", "h-3.5")
+	case IconSizeLg:
+		classes = append(classes, "w-6", "h-6")
+	default: // Md
+		classes = append(classes, "w-4", "h-4")
+	}
+
+	if props.Class != "" {
+		classes = append(classes, props.Class)
+	}
+
+	return strings.Join(classes, " ")
+}
+
+templ Icon(props IconProps) {
+	<span class={ getIconClasses(props) }>
+		{ children... }
+	</span>
+}
