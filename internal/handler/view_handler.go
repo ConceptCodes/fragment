@@ -26,8 +26,8 @@ type ClientInfo struct {
 type ViewHandler struct {
 	log             *zerolog.Logger
 	cfg             *config.Config
-	db              *gorm.DB
 	sessionRepo     repository.SessionRepository
+	chatRepo        repository.ChatRepository
 	codeVersionRepo repository.CodeVersionRepository
 	terminalCmdRepo repository.TerminalCommandRepository
 	fileTreeRepo    repository.FileTreeRepository
@@ -41,17 +41,22 @@ type ViewHandler struct {
 func NewViewHandler(
 	log *zerolog.Logger,
 	cfg *config.Config,
-	db *gorm.DB,
+	sessionRepo repository.SessionRepository,
+	chatRepo repository.ChatRepository,
+	codeVersionRepo repository.CodeVersionRepository,
+	terminalCmdRepo repository.TerminalCommandRepository,
+	fileTreeRepo repository.FileTreeRepository,
+	ideStateRepo repository.IDEStateRepository,
 ) *ViewHandler {
 	return &ViewHandler{
 		log:             log,
 		cfg:             cfg,
-		db:              db,
-		sessionRepo:     repository.NewSessionRepository(db),
-		codeVersionRepo: repository.NewCodeVersionRepository(db),
-		terminalCmdRepo: repository.NewTerminalCommandRepository(db),
-		fileTreeRepo:    repository.NewFileTreeRepository(db),
-		ideStateRepo:    repository.NewIDEStateRepository(db),
+		sessionRepo:     sessionRepo,
+		chatRepo:        chatRepo,
+		codeVersionRepo: codeVersionRepo,
+		terminalCmdRepo: terminalCmdRepo,
+		fileTreeRepo:    fileTreeRepo,
+		ideStateRepo:    ideStateRepo,
 		upgrader: websocket.Upgrader{
 			ReadBufferSize:  1024,
 			WriteBufferSize: 1024,
@@ -238,8 +243,8 @@ func (h *ViewHandler) GetIdeHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// Get chat history
-	var chatHistory []models.ChatMessage
-	if err := h.db.Where("session_id = ?", id).Order("timestamp ASC").Find(&chatHistory).Error; err != nil {
+	chatHistory, err := h.chatRepo.GetHistory(id)
+	if err != nil {
 		h.log.Error().Err(err).Msg("Failed to load chat history")
 	}
 

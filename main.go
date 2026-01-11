@@ -32,11 +32,23 @@ func main() {
 	}
 
 	eventLogRepo := repository.NewEventLogRepository(gormDB)
+	sessionRepo := repository.NewSessionRepository(gormDB)
+	chatRepo := repository.NewChatRepository(gormDB)
+	codeVersionRepo := repository.NewCodeVersionRepository(gormDB)
+	terminalCmdRepo := repository.NewTerminalCommandRepository(gormDB)
+	fileTreeRepo := repository.NewFileTreeRepository(gormDB)
+	ideStateRepo := repository.NewIDEStateRepository(gormDB)
 
 	apiServer := server.NewApi(
 		cfg,
 		&logger,
 		gormDB,
+		sessionRepo,
+		chatRepo,
+		codeVersionRepo,
+		terminalCmdRepo,
+		fileTreeRepo,
+		ideStateRepo,
 		eventLogRepo,
 		ctx,
 	)

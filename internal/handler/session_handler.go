@@ -7,25 +7,26 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	"github.com/gorilla/mux"
 	"github.com/rs/zerolog"
-	"gorm.io/gorm"
 
 	"github.com/conceptcodes/fragment-go/internal/models"
+	"github.com/conceptcodes/fragment-go/internal/repository"
 	"github.com/conceptcodes/fragment-go/views"
 )
 
 type SessionHandler struct {
-	log *zerolog.Logger
-	db  *gorm.DB
+	log         *zerolog.Logger
+	sessionRepo repository.SessionRepository
 }
 
 func NewSessionHandler(
 	log *zerolog.Logger,
-	db *gorm.DB,
+	sessionRepo repository.SessionRepository,
 ) *SessionHandler {
 	return &SessionHandler{
-		log: log,
-		db:  db,
+		log:         log,
+		sessionRepo: sessionRepo,
 	}
 }
 
@@ -75,7 +76,7 @@ func (h *SessionHandler) CreateSession(w http.ResponseWriter, r *http.Request) {
 		IsActive:  true,
 	}
 
-	if err := h.db.Create(&session).Error; err != nil {
+	if err := h.sessionRepo.Create(&session); err != nil {
 		h.log.Error().Err(err).Msg("Failed to create session")
 		http.Error(w, "Failed to create session", http.StatusInternalServerError)
 		return
@@ -94,16 +95,23 @@ func (h *SessionHandler) CreateSession(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *SessionHandler) GetSession(w http.ResponseWriter, r *http.Request) {
-	sessionID := r.PathValue("id")
+	vars := mux.Vars(r)
+	sessionID := vars["id"]
 
 	if sessionID == "" {
 		views.NotFound().Render(r.Context(), w)
 		return
 	}
 
-	var session models.Session
-	if err := h.db.Where("session_id = ? AND is_active = ?", sessionID, true).First(&session).Error; err != nil {
+	session, err := h.sessionRepo.FindBySessionID(sessionID)
+	if err != nil {
 		h.log.Error().Err(err).Str("session_id", sessionID).Msg("Session not found")
+		views.SessionExpired().Render(r.Context(), w)
+		return
+	}
+
+	if !session.IsActive {
+		h.log.Error().Str("session_id", sessionID).Msg("Session not active")
 		views.SessionExpired().Render(r.Context(), w)
 		return
 	}
