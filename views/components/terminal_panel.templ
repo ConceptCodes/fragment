@@ -2,6 +2,7 @@ package components
 
 import (
   "github.com/conceptcodes/fragment-go/internal/models"
+  "github.com/conceptcodes/fragment-go/views/components/ui"
   "fmt"
 )
 
@@ -22,21 +23,38 @@ templ TerminalPanel(language string, history []models.TerminalCommand) {
 
       <!-- Terminal actions -->
       <div class="flex items-center gap-1">
-        <button onclick="copyTerminalOutput()" class="p-1 text-white/30 hover:text-white/60 hover:bg-white/10 rounded transition-colors group relative" title="Copy Output">
+        @ui.Button(ui.ButtonProps{
+            Variant: ui.ButtonVariantIcon,
+            Size: ui.ButtonSizeSm,       // "p-1.5" vs original "p-1". Might be slightly larger. It's fine.
+            Class: "text-white/30 hover:text-white/60 hover:bg-white/10 group relative p-1", // Force p-1 to match previous style if needed, or stick to standard. Let's force p-1 for consistency with prev.
+            Attrs: templ.Attributes{"onclick": "copyTerminalOutput()", "title": "Copy Output"},
+        }) {
           <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
           <span class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-zinc-800 text-white text-[10px] rounded opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity whitespace-nowrap z-50 shadow-xl border border-white/10">Copy Output</span>
-        </button>
-        <button onclick="clearTerminalOutput()" class="p-1 text-white/30 hover:text-white/60 hover:bg-white/10 rounded transition-colors group relative" title="Clear">
+        }
+        
+        @ui.Button(ui.ButtonProps{
+            Variant: ui.ButtonVariantIcon,
+            Size: ui.ButtonSizeSm,
+            Class: "text-white/30 hover:text-white/60 hover:bg-white/10 group relative p-1",
+            Attrs: templ.Attributes{"onclick": "clearTerminalOutput()", "title": "Clear"},
+        }) {
           <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M3 6h18"></path>
             <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path>
           </svg>
           <span class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-zinc-800 text-white text-[10px] rounded opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity whitespace-nowrap z-50 shadow-xl border border-white/10">Clear</span>
-        </button>
-        <button id="terminal-maximize-btn" onclick="toggleTerminalMaximize()" class="p-1 text-white/30 hover:text-white/60 hover:bg-white/10 rounded transition-colors group relative" title="Maximize">
+        }
+
+        @ui.Button(ui.ButtonProps{
+            Variant: ui.ButtonVariantIcon,
+            Size: ui.ButtonSizeSm,
+            Class: "text-white/30 hover:text-white/60 hover:bg-white/10 group relative p-1",
+            Attrs: templ.Attributes{"id": "terminal-maximize-btn", "onclick": "toggleTerminalMaximize()", "title": "Maximize"},
+        }) {
           <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <polyline points="15 3 21 3 21 9"></polyline>
             <polyline points="9 21 3 21 3 15"></polyline>
@@ -44,7 +62,7 @@ templ TerminalPanel(language string, history []models.TerminalCommand) {
             <line x1="3" y1="21" x2="10" y2="14"></line>
           </svg>
           <span class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-zinc-800 text-white text-[10px] rounded opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity whitespace-nowrap z-50 shadow-xl border border-white/10">Maximize</span>
-        </button>
+        }
       </div>
     </div>
 
@@ -139,4 +157,3 @@ templ TerminalPanel(language string, history []models.TerminalCommand) {
     </script>
   </div>
 }
-

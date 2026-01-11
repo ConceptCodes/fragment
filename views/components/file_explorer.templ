@@ -1,5 +1,7 @@
 package components
 
+import "github.com/conceptcodes/fragment-go/views/components/ui"
+
 templ FileExplorer(language string) {
   <aside id="file-explorer" class="w-56 min-w-40 max-w-80 border-r border-white/10 flex flex-col shrink-0 bg-black/40 relative select-none">
     <!-- Search at top -->
@@ -18,21 +20,31 @@ templ FileExplorer(language string) {
     <div class="h-8 flex items-center justify-between px-3 border-b border-white/10">
       <span class="text-[10px] font-semibold tracking-widest uppercase text-white/50">Explorer</span>
       <div class="flex items-center gap-0.5">
-        <button onclick="createNewItem('file')" class="p-1 text-white/30 hover:text-white/60 hover:bg-white/10 rounded transition-colors" title="New File">
+        @ui.Button(ui.ButtonProps{
+            Variant: ui.ButtonVariantIcon,
+            Size: ui.ButtonSizeSm,
+            Class: "text-white/30 hover:text-white/60 hover:bg-white/10 p-1",
+            Attrs: templ.Attributes{"onclick": "createNewItem('file')", "title": "New File"},
+        }) {
           <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"></path>
             <polyline points="14 2 14 8 20 8"></polyline>
             <line x1="12" y1="18" x2="12" y2="12"></line>
             <line x1="9" y1="15" x2="15" y2="15"></line>
           </svg>
-        </button>
-        <button onclick="createNewItem('folder')" class="p-1 text-white/30 hover:text-white/60 hover:bg-white/10 rounded transition-colors" title="New Folder">
+        }
+        @ui.Button(ui.ButtonProps{
+            Variant: ui.ButtonVariantIcon,
+            Size: ui.ButtonSizeSm,
+            Class: "text-white/30 hover:text-white/60 hover:bg-white/10 p-1",
+            Attrs: templ.Attributes{"onclick": "createNewItem('folder')", "title": "New Folder"},
+        }) {
           <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
             <line x1="12" y1="11" x2="12" y2="17"></line>
             <line x1="9" y1="14" x2="15" y2="14"></line>
           </svg>
-        </button>
+        }
       </div>
     </div>
 
@@ -78,16 +90,29 @@ templ FileExplorer(language string) {
           <span id="new-item-icon" class="text-white/60"></span>
           <span id="new-item-label" class="text-xs font-medium text-white/80"></span>
         </div>
-        <input 
-          type="text" 
-          id="new-item-input" 
-          placeholder="Enter name..."
-          class="w-full px-3 py-2 bg-black/50 border border-white/10 rounded text-sm text-white placeholder-white/30 focus:outline-none focus:ring-1 focus:ring-violet-500/50"
-          onkeydown="handleNewItemKeydown(event)"
-        />
+        @ui.Input(ui.InputProps{
+            Type: "text",
+            Attrs: templ.Attributes{"id": "new-item-input", "onkeydown": "handleNewItemKeydown(event)"},
+            Placeholder: "Enter name...",
+            Class: "w-full text-sm",
+        })
         <div class="flex justify-end gap-2 text-[10px]">
-          <button onclick="closeNewItemModal()" class="px-3 py-1 text-white/60 hover:text-white transition-colors">Cancel</button>
-          <button onclick="confirmNewItem()" class="px-3 py-1 bg-violet-600 text-white rounded hover:bg-violet-500 transition-colors">Create</button>
+           @ui.Button(ui.ButtonProps{
+               Variant: ui.ButtonVariantGhost,
+               Size: ui.ButtonSizeSm,
+               Class: "px-3 py-1 text-white/60 hover:text-white transition-colors",
+               Attrs: templ.Attributes{"onclick": "closeNewItemModal()"},
+           }) {
+             Cancel
+           }
+           @ui.Button(ui.ButtonProps{
+               Variant: ui.ButtonVariantPrimary,
+               Size: ui.ButtonSizeSm,
+               Class: "px-3 py-1 bg-violet-600 hover:bg-violet-500 rounded",
+               Attrs: templ.Attributes{"onclick": "confirmNewItem()"},
+           }) {
+             Create
+           }
         </div>
       </div>
     </div>
@@ -109,8 +134,22 @@ templ FileExplorer(language string) {
           </div>
         </div>
         <div class="flex justify-end gap-2">
-          <button onclick="closeDeleteModal()" class="px-4 py-1.5 text-xs text-white/60 hover:text-white transition-colors">Cancel</button>
-          <button onclick="confirmDelete()" class="px-4 py-1.5 text-xs bg-red-600 text-white rounded hover:bg-red-500 transition-colors font-medium">Delete</button>
+           @ui.Button(ui.ButtonProps{
+               Variant: ui.ButtonVariantGhost,
+               Size: ui.ButtonSizeSm,
+               Class: "px-4 py-1.5 text-xs text-white/60 hover:text-white",
+               Attrs: templ.Attributes{"onclick": "closeDeleteModal()"},
+           }) {
+             Cancel
+           }
+           @ui.Button(ui.ButtonProps{
+               Variant: ui.ButtonVariantPrimary,
+               Size: ui.ButtonSizeSm,
+               Class: "px-4 py-1.5 text-xs bg-red-600 hover:bg-red-500 font-medium",
+               Attrs: templ.Attributes{"onclick": "confirmDelete()"},
+           }) {
+             Delete
+           }
         </div>
       </div>
     </div>
@@ -258,7 +297,7 @@ templ FileExplorer(language string) {
             </div>
           </button>
           <button onclick="requestDelete(this.closest('.group'), '${name}')" class="hidden group-hover:flex absolute right-2 top-1.5 p-0.5 text-white/20 hover:text-red-400 transition-colors">
-            <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"></path><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path></svg>
+            <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></svg>
           </button>
         `;
         projectFolder.appendChild(itemGroup);
@@ -278,7 +317,7 @@ templ FileExplorer(language string) {
             <div class="folder-contents ml-4 border-l border-white/5"></div>
           </div>
           <button onclick="requestDelete(this.closest('.group'), '${name}')" class="hidden group-hover:flex absolute right-2 top-1.5 p-0.5 text-white/20 hover:text-red-400 transition-colors">
-            <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"></path><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path></svg>
+            <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></svg>
           </button>
         `;
         projectFolder.appendChild(itemGroup);

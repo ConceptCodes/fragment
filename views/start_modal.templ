@@ -1,5 +1,7 @@
 package views
 
+import "github.com/conceptcodes/fragment-go/views/components/ui"
+
 templ StartModal() {
 	<dialog id="start-modal" class="p-0 bg-transparent backdrop:bg-black/80">
 		<div class="relative group">
@@ -13,16 +15,26 @@ templ StartModal() {
 						<p class="text-white/40 mt-2 text-sm">Initialize a new isolated development environment.</p>
 					</div>
 					<form method="dialog">
-						<button class="text-white/30 hover:text-white transition-colors p-2">
+						@ui.Button(ui.ButtonProps{
+                            Variant: ui.ButtonVariantIcon,
+                            Size: ui.ButtonSizeMd,
+                            Class: "text-white/30 hover:text-white transition-colors",
+                        }) {
 							<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
-						</button>
+						}
 					</form>
 				</div>
 				
 				<form action="/session" method="POST" class="space-y-8">
 					<div class="space-y-3">
 						<label class="block text-xs font-semibold uppercase tracking-widest text-white/50">Project Name</label>
-						<input type="text" name="name" placeholder="my-awesome-project" class="w-full bg-black/50 border border-white/10 rounded-lg px-4 py-4 text-lg text-white placeholder-white/20 focus:outline-none focus:ring-2 focus:ring-white/20 focus:border-transparent transition-all" required autofocus />
+						@ui.Input(ui.InputProps{
+                            Type: "text",
+                            Name: "name",
+                            Placeholder: "my-awesome-project",
+                            Attrs: templ.Attributes{"required": true, "autofocus": true},
+                            Class: "w-full text-lg px-4 py-4 placeholder-white/20 focus:ring-2 focus:ring-white/20 focus:border-transparent transition-all",
+                        })
 					</div>
 					
 					<div class="space-y-3">
@@ -64,9 +76,13 @@ templ StartModal() {
 					</div>
 
 					<div class="pt-2">
-						<button type="submit" class="w-full bg-white text-black font-bold text-lg py-4 rounded-lg hover:bg-white/90 focus:ring-4 focus:ring-white/20 transition-all transform hover:scale-[1.01] active:scale-[0.98]">
-							Initialize Session
-						</button>
+						@ui.Button(ui.ButtonProps{
+                            Type: "submit",
+                            Variant: ui.ButtonVariantPrimary,
+                            Class: "w-full text-lg py-4 font-bold transform hover:scale-[1.01] active:scale-[0.98]",
+                        }) {
+                            Initialize Session
+                        }
 					</div>
 				</form>
 			</div>
