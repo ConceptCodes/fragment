@@ -10,6 +10,7 @@ type SessionRepository interface {
 	Create(user *models.Session) error
 	Count() (int64, error)
 	FindByID(id string) (*models.Session, error)
+	FindBySessionID(sessionID string) (*models.Session, error)
 	CountByIpAddress() (int64, error)
 }
 
@@ -34,6 +35,15 @@ func (r *GormSessionRepository) Count() (int64, error) {
 func (r *GormSessionRepository) FindByID(id string) (*models.Session, error) {
 	var session models.Session
 	err := r.db.Where("id = ?", id).First(&session).Error
+	if err != nil {
+		return nil, err
+	}
+	return &session, nil
+}
+
+func (r *GormSessionRepository) FindBySessionID(sessionID string) (*models.Session, error) {
+	var session models.Session
+	err := r.db.Where("session_id = ?", sessionID).First(&session).Error
 	if err != nil {
 		return nil, err
 	}

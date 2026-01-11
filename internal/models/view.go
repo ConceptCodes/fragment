@@ -6,7 +6,16 @@ type HomeData struct {
 }
 
 type IdeData struct {
-	SessionID  string
-	SourceCode string
-	Language   string
+	SessionID      string
+	SourceCode     string
+	Language       string
+	Capacity       int
+	ConnectedUsers int
+
+	// Persistent state
+	TerminalHistory []TerminalCommand
+	FileTree        []FileTreeNode
+	ChatHistory     []ChatMessage
+	VersionHistory  []CodeVersion
+	IDEState        *IDEState
 }

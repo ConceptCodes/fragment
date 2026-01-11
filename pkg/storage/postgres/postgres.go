@@ -50,14 +50,19 @@ func (p *PostgresClient) Connect() (*gorm.DB, error) {
 	}
 	p.log.Debug().Msg("Connected to DB")
 
-	err = client.AutoMigrate(
+	return client, nil
+}
+
+func (p *PostgresClient) Migrate(db *gorm.DB) error {
+	return db.AutoMigrate(
 		&models.Session{},
 		&models.Event{},
 		&models.Message{},
+		&models.ExecutionLog{},
+		&models.ChatMessage{},
+		&models.CodeVersion{},
+		&models.TerminalCommand{},
+		&models.FileTreeNode{},
+		&models.IDEState{},
 	)
-	if err != nil {
-		p.log.Fatal().Msgf("Failed to migrate database schema: %v", err)
-	}
-
-	return client, err
 }

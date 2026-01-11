@@ -39,10 +39,14 @@ type Session struct {
 	IsActive bool `gorm:"default:true"`
 
 	// Related events, messages, and logs
-	Events        []Event        `gorm:"foreignKey:SessionID;references:SessionID"`
-	Messages      []Message      `gorm:"foreignKey:SessionID;references:SessionID"`
-	ExecutionLogs []ExecutionLog `gorm:"foreignKey:SessionID;references:SessionID"`
-	ChatMessages  []ChatMessage  `gorm:"foreignKey:SessionID;references:SessionID"`
+	Events        []Event           `gorm:"foreignKey:SessionID;references:SessionID"`
+	Messages      []Message         `gorm:"foreignKey:SessionID;references:SessionID"`
+	ExecutionLogs []ExecutionLog    `gorm:"foreignKey:SessionID;references:SessionID"`
+	ChatMessages  []ChatMessage     `gorm:"foreignKey:SessionID;references:SessionID"`
+	CodeVersions  []CodeVersion     `gorm:"foreignKey:SessionID;references:SessionID"`
+	TerminalCmds  []TerminalCommand `gorm:"foreignKey:SessionID;references:SessionID"`
+	FileTreeNodes []FileTreeNode    `gorm:"foreignKey:SessionID;references:SessionID"`
+	IDEState      *IDEState         `gorm:"foreignKey:SessionID;references:SessionID"`
 
 	// Users currently in session (for WebSocket tracking)
 	CurrentUsers int `gorm:"default:0"`
@@ -84,4 +88,70 @@ type SessionData struct {
 	SessionID string
 	Language  string
 	Code      string
+}
+
+// CodeVersion stores version history for audit trail
+type CodeVersion struct {
+	gorm.Model
+
+	SessionID  string    `gorm:"not null;index"`
+	Code       string    `gorm:"type:text;not null"`
+	Language   string    `gorm:"not null"`
+	Username   string    `gorm:"size:100"`
+	ChangeType string    `gorm:"size:50"` // "edit", "save", "auto-save"
+	Timestamp  time.Time `gorm:"default:CURRENT_TIMESTAMP;index"`
+}
+
+// TerminalCommand stores terminal command history and output
+type TerminalCommand struct {
+	gorm.Model
+
+	SessionID string    `gorm:"not null;index"`
+	Command   string    `gorm:"type:text;not null"`
+	Output    string    `gorm:"type:text"`
+	ExitCode  int       `gorm:"default:0"`
+	Username  string    `gorm:"size:100"`
+	Timestamp time.Time `gorm:"default:CURRENT_TIMESTAMP;index"`
+}
+
+// FileTreeNode represents a file or folder in the session's file tree
+type FileTreeNode struct {
+	gorm.Model
+
+	SessionID  string `gorm:"not null;index"`
+	Path       string `gorm:"not null;index"` // Full path, e.g., "/src/main.go"
+	Name       string `gorm:"not null"`
+	IsFolder   bool   `gorm:"default:false"`
+	ParentPath string `gorm:"index"`         // Path of parent folder
+	Content    string `gorm:"type:text"`     // File content (null for folders)
+	IsExpanded bool   `gorm:"default:false"` // For folders, whether expanded in UI
+	SortOrder  int    `gorm:"default:0"`     // For custom ordering
+	CreatedBy  string `gorm:"size:100"`
+	UpdatedAt  time.Time
+}
+
+// IDEState stores UI state for session restoration
+type IDEState struct {
+	gorm.Model
+
+	SessionID string `gorm:"uniqueIndex;not null"`
+
+	// Panel states
+	TerminalHeight      int  `gorm:"default:300"` // Terminal panel height in pixels
+	SidebarWidth        int  `gorm:"default:250"` // File explorer width in pixels
+	IsSidebarCollapsed  bool `gorm:"default:false"`
+	IsTerminalCollapsed bool `gorm:"default:false"`
+	IsChatCollapsed     bool `gorm:"default:true"`
+
+	// Editor state
+	CursorLine     int    `gorm:"default:1"`
+	CursorColumn   int    `gorm:"default:1"`
+	ScrollTop      int    `gorm:"default:0"`
+	ActiveFilePath string `gorm:"size:500"` // Currently open file
+
+	// Terminal state
+	TerminalScrollTop int `gorm:"default:0"`
+
+	// Last updated
+	UpdatedAt time.Time
 }
