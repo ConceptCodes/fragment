@@ -1,0 +1,244 @@
+package views
+
+import "github.com/conceptcodes/fragment-go/internal/models"
+
+templ Session(data models.SessionData) {
+	<!DOCTYPE html>
+	<html>
+		<head>
+			<title>Fragment - Session: { data.SessionID }</title>
+			<script src="/wasm_exec.js"></script>
+			<script src="https://cdn.jsdelivr.net/pyodide/v0.25.0/full/pyodide.js"></script>
+			@CSS()
+			<style>
+				.ide-container {
+						display: grid;
+						grid-template-columns: 1fr;
+						grid-template-rows: auto 1fr;
+						height: 100vh;
+					}
+					.ide-header {
+						display: flex;
+						justify-content: space-between;
+						align-items: center;
+						padding: 0.75rem 1rem;
+						background: rgba(0, 0, 0, 0.8);
+						border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+					}
+					.ide-body {
+						display: grid;
+						grid-template-columns: 1fr 1fr 300px;
+						grid-template-rows: 1fr;
+						overflow: hidden;
+					}
+					.editor-pane {
+						display: flex;
+						flex-direction: column;
+						background: rgba(255, 255, 255, 0.05);
+						border-right: 1px solid rgba(255, 255, 255, 0.1);
+					}
+					.code-input {
+						flex: 1;
+						background: transparent;
+						border: none;
+						outline: none;
+						resize: none;
+						font-family: 'Courier New', monospace;
+						font-size: 14px;
+						line-height: 1.6;
+						color: white;
+						padding: 1rem;
+					}
+					.console-pane {
+						display: flex;
+						flex-direction: column;
+						background: rgba(0, 0, 0, 0.9);
+						border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+					}
+					.console-header {
+						display: flex;
+						justify-content: space-between;
+						align-items: center;
+						padding: 0.5rem 1rem;
+						background: rgba(255, 255, 255, 0.05);
+						font-size: 12px;
+						text-transform: uppercase;
+						letter-spacing: 0.05em;
+						color: rgba(255, 255, 255, 0.6);
+					}
+					.console-output {
+						flex: 1;
+						overflow-y: auto;
+						padding: 1rem;
+						font-family: 'Courier New', monospace;
+						font-size: 13px;
+						line-height: 1.5;
+					}
+					.console-line {
+						margin-bottom: 0.25rem;
+						word-break: break-word;
+					}
+					.console-line.output {
+						color: rgba(255, 255, 255, 0.9);
+					}
+					.console-line.error {
+						color: rgba(239, 68, 68, 0.9);
+					}
+					.console-line.input {
+						color: rgba(34, 197, 94, 0.9);
+						font-weight: bold;
+					}
+					.console-input {
+						padding: 0.5rem 1rem;
+						background: rgba(0, 0, 0, 0.3);
+						border: none;
+						border-top: 1px solid rgba(255, 255, 255, 0.1);
+						color: white;
+						font-family: 'Courier New', monospace;
+						font-size: 13px;
+					}
+					.console-input::placeholder {
+						color: rgba(255, 255, 255, 0.4);
+					}
+					.chat-sidebar {
+						display: flex;
+						flex-direction: column;
+						width: 300px;
+						background: rgba(255, 255, 255, 0.03);
+						border-left: 1px solid rgba(255, 255, 255, 0.1);
+						transition: width 0.3s ease;
+					}
+					.chat-sidebar.collapsed {
+						width: 0;
+						border-left: none;
+						overflow: hidden;
+					}
+					.chat-sidebar.collapsed .chat-messages,
+					.chat-sidebar.collapsed .chat-input {
+						display: none;
+					}
+					.chat-header {
+						display: flex;
+						justify-content: space-between;
+						align-items: center;
+						padding: 0.75rem 1rem;
+						background: rgba(255, 255, 255, 0.05);
+						border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+						font-size: 12px;
+						text-transform: uppercase;
+						letter-spacing: 0.05em;
+					}
+					.chat-messages {
+						flex: 1;
+						overflow-y: auto;
+						padding: 1rem;
+						font-size: 13px;
+					}
+					.chat-message {
+						margin-bottom: 0.75rem;
+						padding: 0.5rem;
+						background: rgba(255, 255, 255, 0.05);
+						border-radius: 0.25rem;
+						word-break: break-word;
+					}
+					.chat-username {
+						font-weight: bold;
+						color: rgba(59, 130, 246, 0.9);
+						margin-right: 0.5rem;
+					}
+					.chat-text {
+						color: rgba(255, 255, 255, 0.85);
+					}
+					.chat-input {
+						display: flex;
+						gap: 0.5rem;
+						padding: 0.75rem 1rem;
+						background: rgba(0, 0, 0, 0.3);
+						border-top: 1px solid rgba(255, 255, 255, 0.1);
+					}
+					.chat-input input {
+						flex: 1;
+						padding: 0.5rem 0.75rem;
+						background: rgba(0, 0, 0, 0.2);
+						border: 1px solid rgba(255, 255, 255, 0.1);
+						border-radius: 0.25rem;
+						color: white;
+						font-size: 13px;
+					}
+					.chat-input input::placeholder {
+						color: rgba(255, 255, 255, 0.4);
+					}
+					.chat-input button {
+						padding: 0.5rem 1rem;
+						background: rgba(59, 130, 246, 0.9);
+						border: none;
+						border-radius: 0.25rem;
+						color: white;
+						font-size: 12px;
+						font-weight: bold;
+						text-transform: uppercase;
+						letter-spacing: 0.05em;
+						cursor: pointer;
+					}
+					.chat-input button:hover {
+						background: rgba(59, 130, 246, 1);
+					}
+			</style>
+		</head>
+		<body>
+			<div class="ide-container">
+				<header class="ide-header">
+					<div class="flex items-center gap-4">
+						<span>Session: { data.SessionID }</span>
+						<span id="connected-users" class="text-white/60">Users: 1</span>
+						<span id="user-avatars"></span>
+					</div>
+					<div class="flex items-center gap-2">
+						<select id="language-select">
+							<option value="go">Go</option>
+							<option value="typescript">TypeScript</option>
+							<option value="javascript">JavaScript</option>
+							<option value="python">Python</option>
+						</select>
+						<button id="execute-btn">▶ Run</button>
+						<button id="download-btn">⬇ Download</button>
+						<button id="share-btn">🔗 Share</button>
+					</div>
+				</header>
+
+				<div class="ide-body">
+					<div class="editor-pane">
+						<textarea id="code-editor" class="code-input" placeholder="Write your code here...">{ data.Code }</textarea>
+					</div>
+
+					<div class="console-pane">
+						<div class="console-header">
+							<span>Console</span>
+							<button id="clear-console">Clear</button>
+						</div>
+						<div id="console-output" class="console-output"></div>
+						<input type="text" id="console-input" placeholder="Enter input..." class="console-input">
+					</div>
+
+					<div class="chat-sidebar" id="chat-sidebar">
+						<div class="chat-header">
+							<span>Chat</span>
+							<button id="toggle-chat">−</button>
+						</div>
+						<div id="chat-messages" class="chat-messages"></div>
+						<div class="chat-input">
+							<input type="text" id="username" placeholder="Your name..." class="text-xs text-white">
+							<input type="text" id="chat-message" placeholder="Type a message..." class="text-xs text-white">
+							<button id="send-chat">Send</button>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<script src="/js/runtime.js"></script>
+			<script src="/js/console.js"></script>
+			<script src="/js/websocket.js"></script>
+			<script src="/js/session.js"></script>
+		</body>
+	</html>
+}

@@ -1,0 +1,25 @@
+package views
+
+templ SessionExpired() {
+	@Page() {
+		<main class="flex min-h-screen bg-black text-white flex items-center justify-center">
+			<div class="text-center space-y-8">
+				<div class="inline-block">
+					<span class="px-4 py-2 bg-red-500/20 border border-red-500 text-red-400 text-xs font-semibold tracking-widest uppercase">
+						Session Expired
+					</span>
+				</div>
+				<h1 class="text-4xl font-bold">
+					This session has expired
+				</h1>
+				<p class="text-white/60 max-w-lg mx-auto">
+					Sessions expire after 1 week. The data has been preserved, but access has been revoked.
+					Please create a new session to continue coding.
+				</p>
+				<a href="/" class="inline-block px-6 py-3 bg-white text-black text-xs font-semibold tracking-widest uppercase hover:bg-white/90 transition-colors">
+					Create New Session
+				</a>
+			</div>
+		</main>
+	}
+}
