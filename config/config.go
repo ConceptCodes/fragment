@@ -1,6 +1,7 @@
 package config
 
 import (
+	"fmt"
 	"log"
 
 	"github.com/joho/godotenv"
@@ -23,15 +24,21 @@ type Config struct {
 	Env string
 }
 
-func LoadConfig() *Config {
+func LoadConfig() (*Config, error) {
 	err := godotenv.Load()
 	if err != nil {
 		log.Println("No .env file found, relying on system environment variables")
 	}
 
+	viper.SetDefault("TIMEOUT", 30)
+	viper.SetDefault("HOST", "0.0.0.0")
+	viper.SetDefault("PORT", "8080")
+	viper.SetDefault("ENV", "production")
+	viper.SetDefault("CAPACITY", 10)
+
 	viper.AutomaticEnv()
 
-	return &Config{
+	config := &Config{
 		Timeout: viper.GetInt("TIMEOUT"),
 		Host:    viper.GetString("HOST"),
 		Port:    viper.GetString("PORT"),
@@ -46,4 +53,29 @@ func LoadConfig() *Config {
 		DBPassword: viper.GetString("DB_PASSWORD"),
 		DBName:     viper.GetString("DB_NAME"),
 	}
+
+	if err := config.Validate(); err != nil {
+		return nil, err
+	}
+
+	return config, nil
+}
+
+func (c *Config) Validate() error {
+	if c.Port == "" {
+		return fmt.Errorf("PORT is required")
+	}
+	if c.DBHost == "" {
+		return fmt.Errorf("DB_HOST is required")
+	}
+	if c.DBPort == "" {
+		return fmt.Errorf("DB_PORT is required")
+	}
+	if c.DBUser == "" {
+		return fmt.Errorf("DB_USER is required")
+	}
+	if c.DBName == "" {
+		return fmt.Errorf("DB_NAME is required")
+	}
+	return nil
 }

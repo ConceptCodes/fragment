@@ -12,7 +12,10 @@ import (
 
 func main() {
 	ctx := context.Background()
-	cfg := config.LoadConfig()
+	cfg, err := config.LoadConfig()
+	if err != nil {
+		panic(err)
+	}
 	logger := logger.NewLogger(cfg)
 
 	dbClient := db.New(&logger, cfg)
