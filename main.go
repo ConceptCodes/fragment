@@ -15,19 +15,25 @@ func main() {
 	cfg := config.LoadConfig()
 	logger := logger.NewLogger(cfg)
 
-	db, err := db.New(&logger, cfg).Connect()
+	dbClient := db.New(&logger, cfg)
+	gormDB, err := dbClient.Connect()
 
 	if err != nil {
 		logger.Panic().Err(err).Msg("Failed to connect to database")
 		return
 	}
 
-	eventLogRepo := repository.NewEventLogRepository(db)
+	if err := dbClient.Migrate(gormDB); err != nil {
+		logger.Panic().Err(err).Msg("Failed to migrate database")
+		return
+	}
+
+	eventLogRepo := repository.NewEventLogRepository(gormDB)
 
 	apiServer := api.NewApi(
 		cfg,
 		&logger,
-		db,
+		gormDB,
 		eventLogRepo,
 		ctx,
 	)

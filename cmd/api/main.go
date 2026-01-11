@@ -11,6 +11,7 @@ import (
 	handlers "github.com/conceptcodes/fragment-go/internal/handler"
 	"github.com/conceptcodes/fragment-go/internal/middleware"
 	"github.com/conceptcodes/fragment-go/internal/repository"
+	"github.com/conceptcodes/fragment-go/internal/websocket"
 	"github.com/gorilla/mux"
 	"github.com/rs/zerolog"
 	"gorm.io/gorm"
@@ -46,13 +47,26 @@ func (a *Api) Start() error {
 	traceMiddleware := middleware.NewTraceRequestMiddleware(a.log)
 	router.Use(traceMiddleware.Start)
 
-	sessionRepo := repository.NewSessionRepository(a.db)
-	
-	viewHandler := handlers.NewViewHandler(a.log, sessionRepo)
+	// Initialize WebSocket hub
+	hub := websocket.NewHub(a.log, a.db)
+	go hub.Run()
+
+	viewHandler := handlers.NewViewHandler(a.log, a.cfg, a.db)
+	compileHandler := handlers.NewCompileHandler(a.log)
+	wsHandler := websocket.NewWebSocketHandler(a.log, hub, a.db)
+	sessionStateHandler := handlers.NewSessionStateHandler(a.log, a.db)
 
 	router.HandleFunc(constants.IndexViewEndpoint, viewHandler.GetHomeHandler).Methods(http.MethodGet)
 	router.HandleFunc(constants.IdeViewEndpoint, viewHandler.GetIdeHandler).Methods(http.MethodGet)
 	router.HandleFunc(constants.NewSessionEndpoint, viewHandler.NewSessionHandler).Methods(http.MethodPost)
+
+	// WebSocket connection
+	router.HandleFunc("/ws", wsHandler.HandleWebSocket)
+
+	// API endpoints
+	router.HandleFunc("/api/compile", compileHandler.CompileToWasm).Methods(http.MethodPost)
+	router.HandleFunc("/api/session/{id}/state", sessionStateHandler.GetSessionState).Methods(http.MethodGet)
+	router.HandleFunc("/api/session/{id}/versions", sessionStateHandler.GetVersionHistory).Methods(http.MethodGet)
 
 	router.NotFoundHandler = http.HandlerFunc(viewHandler.Get404Handler)
 
