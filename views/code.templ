@@ -1,14 +1,14 @@
 package views
 
 import (
-  	"github.com/conceptcodes/fragment-go/internal/models"
+  "github.com/conceptcodes/fragment-go/internal/models"
 	"github.com/conceptcodes/fragment-go/views/components"
 	"encoding/json"
 )
 
 templ Code(data models.IdeData) {
   @Page() {
-    <main class="h-screen flex flex-col bg-black text-white overflow-hidden font-mono">
+    <main id="ide-main" data-session-id={ data.SessionID } class="h-screen flex flex-col bg-black text-white overflow-hidden font-mono">
       <!-- Share Modal -->
       @components.ShareModal(data.SessionID, data.Capacity, data.ConnectedUsers)
 
@@ -247,7 +247,8 @@ templ Code(data models.IdeData) {
           }
 
           // Establish WebSocket connection
-          const socket = new WebSocket(`ws://${window.location.host}/ws?session_id={ data.SessionID }`);
+          const sessionID = document.getElementById('ide-main').dataset.sessionId;
+          const socket = new WebSocket(`ws://${window.location.host}/ws?session_id=${sessionID}`);
 
           socket.onopen = function() {
             console.log('WebSocket connected');
@@ -258,17 +259,14 @@ templ Code(data models.IdeData) {
             const onlineUsers = document.getElementById('online-users');
             const userList = document.getElementById('user-list');
 
-            if (wsData.type === 'users_update') {
-              onlineUsers.textContent = `${wsData.count} online`;
-              userList.innerHTML = '';
-              const colors = ['bg-violet-500', 'bg-fuchsia-500', 'bg-cyan-500', 'bg-amber-500', 'bg-emerald-500'];
-              wsData.connected_users.forEach((user, index) => {
-                const userDiv = document.createElement('div');
-                const initials = user.split(':')[0].slice(-2).toUpperCase();
-                userDiv.className = `w-6 h-6 rounded-full ${colors[index % colors.length]} flex items-center justify-center text-[10px] font-bold text-white ring-2 ring-black`;
-                userDiv.textContent = initials;
-                userList.appendChild(userDiv);
-              });
+            if (wsData.type === 'user_count') {
+              const count = wsData.data;
+              if (onlineUsers) onlineUsers.textContent = `${count} online`;
+              
+              const modalUserCount = document.getElementById('modal-user-count');
+              if (modalUserCount) modalUserCount.textContent = count;
+
+              // note: avatar list update is currently not supported by backend
             }
           };
 
