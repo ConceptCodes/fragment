@@ -1,0 +1,58 @@
+package admin
+
+import (
+	"fmt"
+	"github.com/conceptcodes/fragment-go/internal/models"
+)
+
+templ Users(sessions []models.Session) {
+	@Layout("users", UsersContent(sessions))
+}
+
+templ UsersContent(sessions []models.Session) {
+	<div class="bg-zinc-900/50 border border-white/5 rounded-xl overflow-hidden">
+		<div class="overflow-x-auto">
+			<table class="w-full text-left text-sm">
+				<thead>
+					<tr class="border-b border-white/10 bg-white/5">
+						<th class="px-6 py-4 font-semibold tracking-wider text-white/60 uppercase text-xs">Session ID</th>
+						<th class="px-6 py-4 font-semibold tracking-wider text-white/60 uppercase text-xs">IP Address</th>
+						<th class="px-6 py-4 font-semibold tracking-wider text-white/60 uppercase text-xs">Language</th>
+						<th class="px-6 py-4 font-semibold tracking-wider text-white/60 uppercase text-xs">Created At</th>
+						<th class="px-6 py-4 font-semibold tracking-wider text-white/60 uppercase text-xs text-right">Actions</th>
+					</tr>
+				</thead>
+				<tbody class="divide-y divide-white/5">
+					for _, s := range sessions {
+						<tr class="group hover:bg-white/5 transition-colors">
+							<td class="px-6 py-4 font-mono text-white/80">{ s.SessionID }</td>
+							<td class="px-6 py-4 font-mono text-white/60">{ s.IPAddress }</td>
+							<td class="px-6 py-4">
+								<span class="inline-flex items-center px-2 py-1 rounded-md text-xs font-medium bg-blue-500/10 text-blue-400 border border-blue-500/20">
+									{ s.Language }
+								</span>
+							</td>
+							<td class="px-6 py-4 text-white/60">{ s.CreatedAt.Format("Jan 02, 15:04") }</td>
+							<td class="px-6 py-4 text-right">
+								<button hx-post={ fmt.Sprintf("/admin/users/ban?ip=%s", s.IPAddress) }
+									hx-confirm="Are you sure? This will ban the IP and terminate all sessions."
+									hx-target="closest tr"
+									hx-swap="outerHTML"
+									class="text-red-400 hover:text-red-300 transition-colors uppercase text-xs font-semibold tracking-wider px-3 py-1 hover:bg-red-500/10 rounded">
+									Ban IP
+								</button>
+							</td>
+						</tr>
+					}
+					if len(sessions) == 0 {
+						<tr>
+							<td colspan="5" class="px-6 py-12 text-center text-white/40">
+								No active sessions found.
+							</td>
+						</tr>
+					}
+				</tbody>
+			</table>
+		</div>
+	</div>
+}

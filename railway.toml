@@ -1,0 +1,41 @@
+[build]
+builder = "RAILPACK"
+watchPatterns = [
+  "**/*.go",
+  "**/*.templ",
+  "go.mod",
+  "go.sum",
+  "Makefile",
+  "public/*.css",
+  "tailwind.config.js",
+  "railway.toml"
+]
+
+[deploy]
+startCommand = "./bin/fragment-go"
+healthcheckPath = "/health"
+healthcheckTimeout = 30
+restartPolicyType = "ALWAYS"
+
+# TCP Proxy Configuration for WebSocket Support
+# Required for WebSocket connections on Railway
+tcpProxy = true
+
+# Service Configuration
+port = 8080
+
+# Scaling Configuration for 100-1,000 concurrent users
+# Min 2 instances for high availability
+# Max 4 instances for cost efficiency
+[scaling]
+min = 2
+max = 4
+target_cpu = 70
+target_memory = 80
+
+# Deployment Configuration
+# 30-second draining timeout for graceful shutdown
+# Allows active WebSocket connections to close cleanly
+[deploy.environment]
+RAILWAY_DEPLOYMENT_DRAINING_SECONDS = "30"
+RAILWAY_HEALTHCHECK_TIMEOUT_SEC = "30"

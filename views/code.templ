@@ -1,0 +1,526 @@
+package views
+
+import (
+  "github.com/conceptcodes/fragment-go/internal/models"
+	"github.com/conceptcodes/fragment-go/views/components"
+	"encoding/json"
+)
+
+templ Code(data models.IdeData) {
+  @Page() {
+    <main id="ide-main" data-session-id={ data.SessionID } class="h-screen flex flex-col bg-black text-white overflow-hidden font-mono">
+      <!-- Share Modal -->
+      @components.ShareModal(data.SessionID, data.Capacity, data.ConnectedUsers)
+
+      <!-- Top Navigation Bar -->
+      <header class="h-12 flex items-center justify-between px-4 border-b border-white/10 bg-black/80 backdrop-blur-sm shrink-0">
+        <div class="flex items-center gap-6">
+          <!-- Logo -->
+          <a href="/" class="flex items-center gap-2 group">
+            <div class="w-6 h-6 rounded bg-gradient-to-br from-violet-500 to-fuchsia-500 flex items-center justify-center">
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="16 18 22 12 16 6"></polyline>
+                <polyline points="8 6 2 12 8 18"></polyline>
+              </svg>
+            </div>
+            <span class="text-sm font-semibold tracking-wide text-white/90 group-hover:text-white transition-colors">Fragment</span>
+          </a>
+
+          <!-- Divider -->
+          <div class="h-4 w-px bg-white/10"></div>
+
+          <!-- Breadcrumb -->
+          <div class="flex items-center gap-2 text-xs">
+            <span class="text-white/40">session</span>
+            <span class="text-white/20">/</span>
+            <span class="text-white/70 font-medium truncate max-w-48">{ data.SessionID[:8] }...</span>
+          </div>
+        </div>
+
+        <!-- Right side controls -->
+        <div class="flex items-center gap-3">
+          <!-- Run button -->
+          <button id="run-button" onclick="executeCode()" class="flex items-center gap-2 px-3 py-1.5 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-medium tracking-wide uppercase hover:bg-emerald-500/20 hover:border-emerald-500/30 transition-all">
+            <svg id="run-icon" xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+              <polygon points="5 3 19 12 5 21 5 3"></polygon>
+            </svg>
+            <svg id="running-icon" class="hidden animate-spin" xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+            </svg>
+            <span id="run-text">Run</span>
+          </button>
+
+          <!-- Divider -->
+          <div class="h-4 w-px bg-white/10"></div>
+
+          <!-- Connected users indicator -->
+          <div class="flex items-center gap-2 px-2 py-1 rounded bg-white/5">
+            <div class="relative flex items-center">
+              <div class="w-2 h-2 bg-emerald-500 rounded-full animate-pulse"></div>
+            </div>
+            <span id="online-users" class="text-xs text-white/60">1 online</span>
+          </div>
+
+          <!-- User avatars -->
+          <div id="user-list" class="flex -space-x-1.5">
+            <!-- Dynamic avatars will be added here -->
+          </div>
+
+          <!-- Presence Integration -->
+          <script>
+            function updateUserAvatars(users) {
+              users = users || window.fragmentUsers || [];
+              const userList = document.getElementById('user-list');
+              const onlineUsers = document.getElementById('online-users');
+              const modalUserCount = document.getElementById('modal-user-count');
+              
+              if (userList) {
+                userList.innerHTML = users.map(user => `
+                  <div class="w-8 h-8 rounded border border-white/10 flex items-center justify-center text-[10px] font-semibold" style="background-color: ${user.color}20; border-color: ${user.color}40;" title="${user.name}">
+                    ${user.name.slice(0, 2).toUpperCase()}
+                  </div>
+                `).join('');
+              }
+              
+              if (onlineUsers) {
+                onlineUsers.textContent = `${users.length} online`;
+              }
+              
+              if (modalUserCount) {
+                modalUserCount.textContent = users.length;
+              }
+            }
+          </script>
+
+          <!-- Divider -->
+          <div class="h-4 w-px bg-white/10"></div>
+
+          <!-- Chat toggle button -->
+          <button id="chat-toggle" onclick="toggleChat()" class="flex items-center gap-2 px-3 py-1.5 bg-white/5 border border-white/10 text-white/70 text-xs font-semibold tracking-wide uppercase hover:bg-white/10 transition-colors" title="Toggle Chat">
+            <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+            </svg>
+            <span class="hidden sm:inline">Chat</span>
+          </button>
+
+          <!-- Share button -->
+          <button onclick="toggleModal()" class="flex items-center gap-2 px-3 py-1.5 bg-white text-black text-xs font-semibold tracking-wide uppercase hover:bg-white/90 transition-colors">
+            <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path>
+              <polyline points="16 6 12 2 8 6"></polyline>
+              <line x1="12" y1="2" x2="12" y2="15"></line>
+            </svg>
+            Share
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Content Area -->
+      <div class="flex-1 flex overflow-hidden">
+        <!-- Sidebar: File Explorer -->
+        @components.FileExplorer(data.Language, data.SessionID, data.FileTree)
+
+        <!-- Main Editor Area -->
+        <div class="flex-1 flex flex-col overflow-hidden">
+          <!-- Tab Bar -->
+          <div class="h-9 flex items-center border-b border-white/10 bg-black/40">
+            <div class="flex items-center h-full">
+              <!-- Active Tab -->
+              <div class="flex items-center gap-2 px-4 h-full border-r border-white/10 bg-white/5 text-white text-xs">
+                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-amber-400">
+                  <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"></path>
+                  <polyline points="14 2 14 8 20 8"></polyline>
+                </svg>
+                <span class="tab-filename">main.{ getFileExt(data.Language) }</span>
+                <button class="ml-1 p-0.5 text-white/30 hover:text-white/60 hover:bg-white/10 rounded transition-colors">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Editor + Terminal Split -->
+          <div class="flex-1 flex flex-col overflow-hidden">
+            <!-- Code Editor -->
+            @components.CodeEditor(data.SourceCode, data.Language)
+
+            <!-- Terminal Panel -->
+            @components.TerminalPanel(data.Language, data.TerminalHistory)
+          </div>
+
+          <!-- Status Bar -->
+          <div class="h-6 flex items-center justify-between px-4 text-[10px] border-t border-white/10 bg-black/60 shrink-0">
+            <div class="flex items-center gap-4 text-white/40">
+              <div class="flex items-center gap-1.5">
+                <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <path d="M2 12h20"></path>
+                  <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+                </svg>
+                <span class="uppercase tracking-wider font-medium">{ data.Language }</span>
+              </div>
+              <span>UTF-8</span>
+              <span>LF</span>
+            </div>
+            <div class="flex items-center gap-4 text-white/40">
+              <span data-status-position>Ln 1, Col 1</span>
+              <span>Spaces: 2</span>
+              <div class="flex items-center gap-1.5">
+                <div class="w-1.5 h-1.5 bg-emerald-500 rounded-full"></div>
+                <span class="text-emerald-400/80 font-medium">Connected</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Chat Sidebar -->
+        @components.ChatSidebar(data.ChatHistory)
+      </div>
+
+      <!-- Dependencies -->
+      <script src="https://cdn.jsdelivr.net/pyodide/v0.25.0/full/pyodide.js"></script>
+      <script src="/public/js/wasm_exec.js"></script>
+      <script src="/public/js/runtime.js"></script>
+
+      <!-- Scripts -->
+      <script>
+        async function executeCode() {
+          if (!window.monacoEditor) return;
+          
+          const runButton = document.getElementById('run-button');
+          const runIcon = document.getElementById('run-icon');
+          const runningIcon = document.getElementById('running-icon');
+          const runText = document.getElementById('run-text');
+          
+          // Set running state
+          runButton.disabled = true;
+          runButton.classList.remove('bg-emerald-500/10', 'border-emerald-500/20', 'text-emerald-400', 'hover:bg-emerald-500/20', 'hover:border-emerald-500/30');
+          runButton.classList.add('bg-amber-500/10', 'border-amber-500/20', 'text-amber-400');
+          runIcon.classList.add('hidden');
+          runningIcon.classList.remove('hidden');
+          runText.textContent = 'Running...';
+          
+          const code = window.monacoEditor.getValue();
+          const language = (document.getElementById('editor-container')?.dataset.language || 'typescript');
+          
+          try {
+            if (window.consoleManager) consoleManager.clear();
+            await runtime.init(language);
+            const result = await runtime.execute(code, language);
+            
+            if (result && !result.success && result.error) {
+              if (window.consoleManager) consoleManager.append(result.error, 'error');
+            }
+          } catch (err) {
+            console.error('Execution error:', err);
+            if (window.consoleManager) consoleManager.append(err.message, 'error');
+          } finally {
+            // Reset to idle state
+            runButton.disabled = false;
+            runButton.classList.remove('bg-amber-500/10', 'border-amber-500/20', 'text-amber-400');
+            runButton.classList.add('bg-emerald-500/10', 'border-emerald-500/20', 'text-emerald-400', 'hover:bg-emerald-500/20', 'hover:border-emerald-500/30');
+            runIcon.classList.remove('hidden');
+            runningIcon.classList.add('hidden');
+            runText.textContent = 'Run';
+          }
+        }
+
+        function toggleChat() {
+          const chatSidebar = document.getElementById('chat-sidebar');
+          if (chatSidebar) {
+            const isCollapsed = chatSidebar.classList.contains('w-0');
+            if (isCollapsed) {
+              chatSidebar.classList.remove('w-0', 'overflow-hidden', 'opacity-0');
+              chatSidebar.classList.add('w-80', 'border-l');
+            } else {
+              chatSidebar.classList.add('w-0', 'overflow-hidden', 'opacity-0');
+              chatSidebar.classList.remove('w-80', 'border-l');
+            }
+          }
+        }
+
+        document.addEventListener('DOMContentLoaded', async function() {
+          const chatMessages = document.getElementById('chat-messages');
+          const chatUsernameInput = document.getElementById('chat-username');
+          const chatMessageInput = document.getElementById('chat-input-msg');
+          const chatSendButton = document.getElementById('send-chat-msg');
+          const editorContainer = document.getElementById('editor-container');
+          const sessionID = document.getElementById('ide-main').dataset.sessionId;
+          const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+          const mainPath = `project/main.${getFileExt(editorContainer?.dataset.language || 'typescript')}`;
+          const localUsername = localStorage.getItem('fragment_username') || `User${Math.floor(Math.random() * 1000)}`;
+
+          document.title = `Fragment - Session ${sessionID.slice(0, 8)}`;
+          if (chatUsernameInput && !chatUsernameInput.value) {
+            chatUsernameInput.value = localUsername;
+          }
+          window.fragmentFiles = window.fragmentFiles || {};
+          window.fragmentFiles[mainPath] = editorContainer ? editorContainer.dataset.sourceCode || '' : '';
+          window.currentFilePath = mainPath;
+          window.fragmentSuppressBroadcast = false;
+          window.fragmentUsers = [{ name: localUsername, color: '#8b5cf6' }];
+
+          function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text || '';
+            return div.innerHTML;
+          }
+
+          function appendChatMessage(username, message, timestamp) {
+            if (!chatMessages) return;
+            const empty = chatMessages.querySelector('.chat-empty');
+            if (empty) empty.remove();
+            const timeText = timestamp ? new Date(timestamp * 1000).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '';
+            const safeName = escapeHtml(username || 'Anonymous');
+            const safeMessage = escapeHtml(message || '');
+
+            const wrapper = document.createElement('div');
+            wrapper.className = 'flex items-start gap-3';
+            wrapper.innerHTML = `
+              <div class="w-8 h-8 rounded border border-white/10 bg-white/10 text-white/70 flex items-center justify-center text-[10px] font-semibold">${safeName.slice(0, 2).toUpperCase()}</div>
+              <div class="space-y-1">
+                <div class="flex items-center gap-2">
+                  <span class="text-[11px] font-bold text-white/90">${safeName}</span>
+                  <span class="text-[9px] text-white/30">${timeText}</span>
+                </div>
+                <p class="text-[11px] leading-relaxed text-white/70 bg-white/5 rounded-lg rounded-tl-none p-2 border border-white/5">${safeMessage}</p>
+              </div>
+            `;
+            chatMessages.appendChild(wrapper);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+          }
+
+          const stateDataElement = document.getElementById('session-state');
+          if (stateDataElement) {
+            try {
+              window.fragmentState = JSON.parse(stateDataElement.textContent);
+            } catch (err) {
+              console.error('Failed to parse embedded session state:', err);
+            }
+          }
+
+          if (!window.fragmentState) {
+            try {
+              const response = await fetch(`/api/session/${sessionID}/state`);
+              if (response.ok) {
+                window.fragmentState = await response.json();
+              }
+            } catch (err) {
+              console.error('Failed to load session state:', err);
+            }
+          }
+
+          if (window.fragmentState && Array.isArray(window.fragmentState.file_tree)) {
+            for (const node of window.fragmentState.file_tree) {
+              if (!node.is_folder) {
+                window.fragmentFiles[node.path] = node.content || '';
+              }
+              if (node.path && node.path !== mainPath && window.fragmentApplyFileTreeChange) {
+                window.fragmentApplyFileTreeChange({
+                  action: 'create',
+                  path: node.path,
+                  name: node.name,
+                  parent_path: node.parent_path || 'project',
+                  is_folder: !!node.is_folder,
+                  content: node.content || '',
+                });
+              }
+            }
+            if (window.fragmentState.session && window.fragmentState.session.code) {
+              window.fragmentFiles[mainPath] = window.fragmentState.session.code;
+            }
+          }
+
+          window.addEventListener('file-selected', function(e) {
+            const path = e.detail && e.detail.path ? e.detail.path : null;
+            if (!path) return;
+            window.currentFilePath = path;
+            const content = window.fragmentFiles[path] !== undefined ? window.fragmentFiles[path] : '';
+            if (window.monacoEditor) {
+              window.fragmentSuppressBroadcast = true;
+              window.monacoEditor.setValue(content);
+              window.fragmentSuppressBroadcast = false;
+            }
+          });
+
+          const socket = new WebSocket(`${wsProtocol}//${window.location.host}/ws?session_id=${sessionID}&username=${encodeURIComponent(localUsername)}`);
+          window.fragmentSocket = socket;
+
+          function userColor(name) {
+            const colors = ['#3b82f6', '#22c55e', '#a855f7', '#ef4444', '#f59e0b', '#06b6d4'];
+            let hash = 0;
+            for (let i = 0; i < name.length; i++) hash = name.charCodeAt(i) + ((hash << 5) - hash);
+            return colors[Math.abs(hash) % colors.length];
+          }
+
+          function setEditorValueFromRemote(code) {
+            if (!window.monacoEditor || typeof code !== 'string') return;
+            if (window.monacoEditor.getValue() === code) return;
+            window.fragmentSuppressBroadcast = true;
+            window.monacoEditor.setValue(code);
+            window.fragmentSuppressBroadcast = false;
+          }
+
+          function setupEditorSync(editor) {
+            let syncTimer = null;
+            editor.onDidChangeModelContent(function() {
+              const code = editor.getValue();
+              if (window.currentFilePath) {
+                window.fragmentFiles[window.currentFilePath] = code;
+              }
+              if (window.fragmentSuppressBroadcast) return;
+              clearTimeout(syncTimer);
+              syncTimer = setTimeout(() => {
+                if (socket.readyState !== WebSocket.OPEN) return;
+                if (window.currentFilePath === mainPath) {
+                  socket.send(JSON.stringify({
+                    type: 'code',
+                    session_id: sessionID,
+                    username: localUsername,
+                    data: code,
+                    language: editorContainer?.dataset.language || 'typescript',
+                  }));
+                } else if (window.currentFilePath) {
+                  socket.send(JSON.stringify({
+                    type: 'file_tree',
+                    session_id: sessionID,
+                    username: localUsername,
+                    data: {
+                      action: 'update',
+                      path: window.currentFilePath,
+                      content: code,
+                    },
+                  }));
+                }
+              }, 250);
+            });
+          }
+
+          if (window.monacoEditor) {
+            setupEditorSync(window.monacoEditor);
+          } else {
+            window.addEventListener('monaco-ready', function(e) {
+              setupEditorSync(e.detail.editor);
+            }, { once: true });
+          }
+
+          socket.onmessage = function(event) {
+            const wsData = JSON.parse(event.data);
+            const onlineUsers = document.getElementById('online-users');
+
+            if (wsData.type === 'user_count' || wsData.type === 'users_update') {
+              const count = wsData.type === 'users_update' ? wsData.count : wsData.data;
+              if (onlineUsers) onlineUsers.textContent = `${count} online`;
+              const modalUserCount = document.getElementById('modal-user-count');
+              if (modalUserCount) modalUserCount.textContent = count;
+            }
+
+            if (wsData.type === 'join' && wsData.username) {
+              if (!window.fragmentUsers.some(user => user.name === wsData.username)) {
+                window.fragmentUsers.push({ name: wsData.username, color: userColor(wsData.username) });
+                updateUserAvatars(window.fragmentUsers);
+              }
+            }
+
+            if (wsData.type === 'leave' && wsData.username) {
+              window.fragmentUsers = window.fragmentUsers.filter(user => user.name !== wsData.username);
+              updateUserAvatars(window.fragmentUsers);
+            }
+
+            if (wsData.type === 'chat') {
+              appendChatMessage(wsData.username || 'Anonymous', wsData.data || '', wsData.timestamp);
+            }
+
+            if (wsData.type === 'init') {
+              const code = typeof wsData.data === 'string' ? wsData.data : wsData.data?.code;
+              if (typeof code === 'string') {
+                window.fragmentFiles[mainPath] = code;
+                setEditorValueFromRemote(code);
+              }
+            }
+
+            if (wsData.type === 'code') {
+              const code = typeof wsData.data === 'string' ? wsData.data : wsData.data?.data;
+              if (typeof code === 'string') {
+                window.fragmentFiles[mainPath] = code;
+                if (window.currentFilePath === mainPath) {
+                  setEditorValueFromRemote(code);
+                }
+              }
+            }
+
+            if (wsData.type === 'file_tree' && window.fragmentApplyFileTreeChange) {
+              const change = wsData.data?.data || wsData.data;
+              window.fragmentApplyFileTreeChange(change);
+            }
+          };
+
+          if (chatSendButton && chatMessageInput) {
+            const sendChat = () => {
+              const message = chatMessageInput.value.trim();
+              if (!message) return;
+              const username = (chatUsernameInput && chatUsernameInput.value.trim()) || 'Anonymous';
+              if (socket.readyState === WebSocket.OPEN) {
+                socket.send(JSON.stringify({
+                  type: 'chat',
+                  session_id: sessionID,
+                  username: username,
+                  data: message,
+                }));
+              } else {
+                appendChatMessage(username, message);
+              }
+              chatMessageInput.value = '';
+            };
+
+            chatSendButton.addEventListener('click', sendChat);
+            chatMessageInput.addEventListener('keydown', (e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                sendChat();
+              }
+            });
+          }
+
+          // Cursor position tracking
+          window.addEventListener('monaco-ready', function(e) {
+            const editor = e.detail.editor;
+            editor.onDidChangeCursorPosition(function() {
+              const position = editor.getPosition();
+              const statusLine = document.querySelector('[data-status-position]');
+              if (statusLine) {
+                statusLine.textContent = `Ln ${position.lineNumber}, Col ${position.column}`;
+              }
+	            });
+	          });
+	        });
+	      </script>
+    </main>
+  }
+}
+
+// Helper to marshal state to JSON for injection
+func marshalSessionState(data models.IdeData) string {
+  b, _ := json.Marshal(data)
+  return string(b)
+}
+
+// Helper function to get file extension from language
+func getFileExt(language string) string {
+  switch language {
+    case "go":
+      return "go"
+    case "python":
+      return "py"
+    case "javascript":
+      return "js"
+    case "typescript":
+      return "ts"
+    default:
+      return language
+  }
+}

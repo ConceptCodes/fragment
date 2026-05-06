@@ -1,0 +1,55 @@
+package ui
+
+import "strings"
+
+type AvatarSize string
+
+const (
+	AvatarSizeSm AvatarSize = "sm" // 24px / w-6
+	AvatarSizeMd AvatarSize = "md" // 32px / w-8
+	AvatarSizeLg AvatarSize = "lg" // 40px / w-10
+)
+
+type AvatarProps struct {
+	Initials string
+	Src      string
+	Size     AvatarSize
+	Class    string
+	Color    string // e.g., "bg-blue-500/20 text-blue-400"
+}
+
+func getAvatarContainerClasses(props AvatarProps) string {
+	classes := []string{"rounded", "flex", "items-center", "justify-center", "font-bold", "shrink-0", "border"}
+	
+	switch props.Size {
+	case AvatarSizeSm:
+		classes = append(classes, "w-6", "h-6", "text-[10px]")
+	case AvatarSizeLg:
+		classes = append(classes, "w-10", "h-10", "text-sm")
+	default: // Md
+		classes = append(classes, "w-8", "h-8", "text-xs")
+	}
+
+	if props.Color != "" {
+		classes = append(classes, props.Color)
+	} else {
+        // Default simplistic fallback if no color provided
+		classes = append(classes, "bg-white/10", "text-white", "border-white/10") 
+	}
+
+	if props.Class != "" {
+		classes = append(classes, props.Class)
+	}
+	
+	return strings.Join(classes, " ")
+}
+
+templ Avatar(props AvatarProps) {
+	<div class={ getAvatarContainerClasses(props) }>
+		if props.Src != "" {
+			<img src={ props.Src } alt={ props.Initials } class="w-full h-full object-cover rounded" />
+		} else {
+			{ props.Initials }
+		}
+	</div>
+}

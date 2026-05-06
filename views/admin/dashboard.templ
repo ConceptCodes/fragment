@@ -1,0 +1,37 @@
+package admin
+
+templ Dashboard() {
+	@Layout("dashboard", DashboardContent())
+}
+
+templ DashboardContent() {
+	<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+		<!-- Stats Card 1 -->
+		<div class="p-6 bg-zinc-900/50 border border-white/5 rounded-xl">
+			<h3 class="text-xs font-semibold tracking-widest uppercase text-white/40 mb-2">Total Sessions</h3>
+			<div class="text-3xl font-bold">--</div>
+			<div class="text-xs text- emerald-400 mt-2 flex items-center gap-1">
+				<i data-lucide="trending-up" class="w-3 h-3"></i>
+				<span>Live</span>
+			</div>
+		</div>
+
+		<!-- Stats Card 2 -->
+		<div class="p-6 bg-zinc-900/50 border border-white/5 rounded-xl">
+			<h3 class="text-xs font-semibold tracking-widest uppercase text-white/40 mb-2">Active Users</h3>
+			<div class="text-3xl font-bold">--</div>
+		</div>
+
+		<!-- Stats Card 3 -->
+		<div class="p-6 bg-zinc-900/50 border border-white/5 rounded-xl">
+			<h3 class="text-xs font-semibold tracking-widest uppercase text-white/40 mb-2">System Load</h3>
+			<div class="text-3xl font-bold">Normal</div>
+		</div>
+	</div>
+
+	<div class="mt-8 p-12 text-center border border-dashed border-white/10 rounded-xl bg-white/5">
+		<i data-lucide="bar-chart-2" class="w-12 h-12 text-white/20 mx-auto mb-4"></i>
+		<h3 class="text-lg font-medium text-white/80">Analytics Unavailable</h3>
+		<p class="text-white/40 text-sm mt-2">Detailed charts and reports are coming soon.</p>
+	</div>
+}

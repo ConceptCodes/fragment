@@ -1,0 +1,58 @@
+# Binaries and build artifacts
+bin/
+main
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# IDE/Editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Agent/Development tools
+.agents/
+skills/
+.sisyphus/
+opencode.json
+
+# Agent-generated documentation
+docs/
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Templ generated files
+# These are generated from .templ files
+*_templ.go
+*_templ.txt
+
+# Tailwind CSS generated files
+public/output.css
+
+# Node/Bun dependencies (if used)
+node_modules/
+bun.lockb
+
+# Go specific
+*.test
+*.out
+vendor/
+
+# Air (hot reload)
+tmp/
+.tmp/
+build-errors.log
+
+public/lib
+
+notes.txt

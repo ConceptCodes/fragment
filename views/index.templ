@@ -1,0 +1,376 @@
+package views
+
+import "github.com/conceptcodes/fragment-go/internal/models"
+import "strconv"
+
+templ Index(data models.HomeData) {
+  @Page() {
+    <main class="flex min-h-screen flex-col bg-background text-foreground">
+      <!-- Navigation with effect.institute style -->
+       <header class="sticky top-0 z-40 border-b border-border/50 bg-background/90 backdrop-blur-xl">
+         <div class="container mx-auto flex h-16 items-center justify-between px-6">
+           <div class="flex items-center gap-2">
+             <span class="text-sm font-semibold tracking-widest uppercase font-heading">&gt; fragment</span>
+           </div>
+           <nav class="hidden md:flex items-center gap-10">
+             <a href="#features" class="text-sm font-medium tracking-wide text-muted-foreground hover:text-foreground transition-colors hover:scale-105">
+               Features
+             </a>
+             <a href="#testimonials" class="text-sm font-medium tracking-wide text-muted-foreground hover:text-foreground transition-colors hover:scale-105">
+               Testimonials
+             </a>
+             <a href="#faq" class="text-sm font-medium tracking-wide text-muted-foreground hover:text-foreground transition-colors hover:scale-105">
+               FAQ
+             </a>
+           </nav>
+           <div class="flex items-center gap-4">
+             <button onclick="document.getElementById('start-modal').showModal()" class="px-4 py-2 bg-primary text-primary-foreground text-xs font-semibold tracking-widest uppercase hover:bg-primary/90 transition-colors animate-pulse-glow">
+                Start Coding Free
+              </button>
+           </div>
+
+       @StartModal()
+        </div>
+      </header>
+
+        <!-- Hero Section with tech patterns -->
+        <section class="relative py-40 md:py-56 border-b border-border/30 dot-grid circuit-pattern animate-fade-in-up">
+          <div class="absolute inset-0 code-grid opacity-20"></div>
+          <div class="absolute inset-0 bg-gradient-to-b from-transparent via-background/20 to-background"></div>
+        <div class="container mx-auto relative z-10">
+          <div class="max-w-6xl mx-auto text-center space-y-10 px-6">
+             <div class="inline-block animate-float">
+               <span class="text-xs font-semibold tracking-widest uppercase text-muted-foreground border border-border px-3 py-1 font-heading">
+                 // collaborative_ide
+               </span>
+             </div>
+             <h1 class="text-4xl md:text-6xl lg:text-7xl font-bold leading-tight font-heading">
+               Code Together<br/>in Real-Time<span class="terminal-cursor"></span>
+             </h1>
+             <p class="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto leading-relaxed">
+               The collaborative IDE that helps teams build better software, faster. Code, debug, and ship together from anywhere.
+             </p>
+              <div class="flex flex-col sm:flex-row gap-6 justify-center items-center pt-8">
+                <button onclick="document.getElementById('start-modal').showModal()" class="px-8 py-4 bg-primary text-primary-foreground text-sm font-semibold tracking-wide hover:bg-primary/90 transition-all duration-300 hover:scale-105 hover:shadow-xl">
+                  Start Coding Free
+                </button>
+                <button class="px-8 py-4 border-2 border-border text-foreground text-sm font-semibold tracking-wide hover:bg-accent/10 transition-all duration-300 hover:scale-105">
+                  View Demo
+                </button>
+              </div>
+             <div class="pt-8 text-xs text-muted-foreground tracking-wide">
+               <span>&gt; {strconv.FormatInt(data.TotalDevelopers, 10)}+ developers trust Fragment</span>
+             </div>
+          </div>
+        </div>
+      </section>
+
+       <!-- Features Section -->
+       <section id="features" class="border-b border-border/30">
+         <div class="container mx-auto py-28 md:py-40">
+           <div class="text-center mb-20 px-6">
+             <span class="text-xs font-semibold tracking-widest uppercase text-white/60 font-heading glitch-text">
+               // features
+             </span>
+             <h2 class="text-3xl md:text-5xl font-bold mt-6 mb-4 font-heading">
+               Everything You Need
+             </h2>
+             <p class="text-muted-foreground text-lg max-w-2xl mx-auto">
+               Our collaborative IDE combines powerful development tools with seamless collaboration features.
+             </p>
+          </div>
+          
+           <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-7xl mx-auto">
+             <!-- Feature Card 1 -->
+             <div class="bg-card p-10 hover-lift rounded-xl border border-border/30">
+              <div class="mb-4">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="h-8 w-8">
+                  <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+                  <circle cx="9" cy="7" r="4"></circle>
+                  <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+                  <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                </svg>
+              </div>
+              <h3 class="text-lg font-semibold mb-2 tracking-wide">Real-Time Collaboration</h3>
+               <p class="text-muted-foreground text-sm leading-relaxed">
+                 Code together with your team in real-time, see live cursors, and make changes simultaneously.
+               </p>
+            </div>
+
+             <!-- Feature Card 2 -->
+             <div class="bg-card p-10 hover-lift rounded-xl border border-border/30">
+              <div class="mb-4">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="h-8 w-8">
+                  <polyline points="16 18 22 12 16 6"></polyline>
+                  <polyline points="8 6 2 12 8 18"></polyline>
+                </svg>
+              </div>
+              <h3 class="text-lg font-semibold mb-2 tracking-wide">Powerful IDE</h3>
+              <p class="text-white/60 text-sm leading-relaxed">
+                Full-featured code editor with syntax highlighting, intelligent code completion, and debugging tools.
+              </p>
+            </div>
+
+             <!-- Feature Card 3 -->
+             <div class="bg-card p-10 hover-lift rounded-xl border border-border/30">
+               <div class="mb-6">
+                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="h-10 w-10 text-primary">
+                   <line x1="6" x2="10" y1="3" y2="7"></line>
+                   <line x1="10" x2="6" y1="3" y2="7"></line>
+                   <line x1="18" x2="14" y1="3" y2="7"></line>
+                   <line x1="14" x2="18" y1="3" y2="7"></line>
+                   <line x1="6" x2="18" y1="21" y2="21"></line>
+                   <line x1="6" x2="6" y1="21" y2="7"></line>
+                   <line x1="18" x2="18" y1="21" y2="7"></line>
+                 </svg>
+               </div>
+               <h3 class="text-xl font-semibold mb-3 tracking-wide">Git Integration</h3>
+               <p class="text-muted-foreground text-base leading-relaxed">
+                 Built-in version control with Git integration for seamless collaboration and code management.
+               </p>
+             </div>
+
+            <!-- Feature Card 4 -->
+            <div class="bg-black p-8 hover-lift">
+              <div class="mb-4">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="h-8 w-8">
+                  <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                </svg>
+              </div>
+              <h3 class="text-lg font-semibold mb-2 tracking-wide">Integrated Chat</h3>
+              <p class="text-white/60 text-sm leading-relaxed">
+                Discuss code and share ideas with built-in text, voice, and video chat.
+              </p>
+            </div>
+
+            <!-- Feature Card 5 -->
+            <div class="bg-black p-8 hover-lift">
+              <div class="mb-4">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="h-8 w-8">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <line x1="2" x2="22" y1="12" y2="12"></line>
+                  <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+                </svg>
+              </div>
+              <h3 class="text-lg font-semibold mb-2 tracking-wide">Cloud-Based</h3>
+              <p class="text-white/60 text-sm leading-relaxed">
+                Access your projects from anywhere, on any device, with nothing to install.
+              </p>
+            </div>
+
+            <!-- Feature Card 6 -->
+            <div class="bg-black p-8 hover-lift">
+              <div class="mb-4">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="h-8 w-8">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                </svg>
+              </div>
+              <h3 class="text-lg font-semibold mb-2 tracking-wide">Enterprise Security</h3>
+              <p class="text-white/60 text-sm leading-relaxed">
+                Bank-level encryption and security controls to keep your code safe and private.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+       <!-- Testimonials Section -->
+       <section id="testimonials" class="border-b border-border/30">
+         <div class="container mx-auto py-28 md:py-40">
+           <div class="text-center mb-20 px-6">
+             <span class="text-xs font-semibold tracking-widest uppercase text-white/60 font-heading glitch-text">
+               // testimonials
+             </span>
+             <h2 class="text-3xl md:text-5xl font-bold mt-6 mb-4 font-heading">
+               Loved by Developers
+             </h2>
+             <p class="text-muted-foreground text-lg max-w-2xl mx-auto">
+               See what developers and teams are saying about Fragment.
+             </p>
+          </div>
+
+           <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-6xl mx-auto">
+             <!-- Testimonial 1 -->
+             <div class="bg-card p-10 hover-lift rounded-xl border border-border/30">
+               <p class="text-foreground/90 mb-8 leading-relaxed text-lg">
+                 "Fragment has transformed how our distributed team works together. The real-time collaboration features have cut our development time in half."
+               </p>
+               <div class="flex items-center gap-4">
+                 <div class="w-12 h-12 bg-primary/10 flex items-center justify-center text-sm font-semibold rounded-full">
+                   SC
+                 </div>
+                 <div>
+                   <div class="font-semibold text-base">Sarah Chen</div>
+                   <div class="text-sm text-muted-foreground">Senior Developer @ TechCorp</div>
+                 </div>
+               </div>
+             </div>
+
+            <!-- Testimonial 2 -->
+            <div class="bg-black p-8 hover-lift">
+              <p class="text-white/80 mb-6 leading-relaxed">
+                "As a startup, we needed a tool that would help our small team move fast. Fragment's collaborative features have been a game-changer for us."
+              </p>
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-white/10 flex items-center justify-center text-xs font-semibold">
+                  MJ
+                </div>
+                <div>
+                  <div class="font-semibold text-sm">Marcus Johnson</div>
+                  <div class="text-xs text-white/50">CTO @ Startup.io</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Testimonial 3 -->
+            <div class="bg-black p-8 hover-lift">
+              <p class="text-white/80 mb-6 leading-relaxed">
+                "The ability to pair program remotely with my team has improved our code quality. It's like having everyone in the same room."
+              </p>
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-white/10 flex items-center justify-center text-xs font-semibold">
+                  ER
+                </div>
+                <div>
+                  <div class="font-semibold text-sm">Elena Rodriguez</div>
+                  <div class="text-xs text-white/50">Lead Developer @ DevTeam</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Testimonial 4 -->
+            <div class="bg-black p-8 hover-lift">
+              <p class="text-white/80 mb-6 leading-relaxed">
+                "As a freelancer working with multiple clients, Fragment makes it easy to collaborate without the hassle of setting up environments."
+              </p>
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-white/10 flex items-center justify-center text-xs font-semibold">
+                  JW
+                </div>
+                <div>
+                  <div class="font-semibold text-sm">James Wilson</div>
+                  <div class="text-xs text-white/50">Freelance Developer</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+       <!-- FAQ Section -->
+       <section id="faq" class="border-b border-border/30">
+         <div class="container mx-auto py-28 md:py-40">
+           <div class="text-center mb-20 px-6">
+             <span class="text-xs font-semibold tracking-widest uppercase text-white/60 font-heading glitch-text">
+               // faq
+             </span>
+             <h2 class="text-3xl md:text-5xl font-bold mt-6 mb-4 font-heading">
+               Frequently Asked Questions
+             </h2>
+          </div>
+
+           <div class="max-w-4xl mx-auto space-y-4">
+             <!-- FAQ Item 1 -->
+             <div class="bg-card p-10 rounded-xl border border-border/30 hover-lift">
+               <h3 class="font-semibold mb-4 text-foreground text-lg">Is there a free trial?</h3>
+               <p class="text-muted-foreground text-base leading-relaxed">
+                 Yes, our Free plan allows you to try Fragment with up to 3 collaborators and 5 projects. No credit card required.
+               </p>
+             </div>
+
+            <!-- FAQ Item 2 -->
+            <div class="bg-black p-8 border-b border-white/10 last:border-0">
+              <h3 class="font-semibold mb-3 text-white">Do I need to install anything?</h3>
+              <p class="text-white/60 text-sm leading-relaxed">
+                No, Fragment is entirely cloud-based. You only need a modern web browser to access the full IDE and all collaboration features.
+              </p>
+            </div>
+
+            <!-- FAQ Item 3 -->
+            <div class="bg-black p-8 border-b border-white/10 last:border-0">
+              <h3 class="font-semibold mb-3 text-white">What languages and frameworks are supported?</h3>
+              <p class="text-white/60 text-sm leading-relaxed">
+                Fragment currently supports JavaScript/TypeScript, Python, and Go.
+              </p>
+            </div>
+
+            <!-- FAQ Item 4 -->
+            <div class="bg-black p-8 border-b border-white/10 last:border-0">
+              <h3 class="font-semibold mb-3 text-white">How secure is my code?</h3>
+              <p class="text-white/60 text-sm leading-relaxed">
+                We take security seriously. All code is encrypted in transit and at rest. We use industry-standard security practices and regular security audits.
+              </p>
+            </div>
+
+            <!-- FAQ Item 5 -->
+            <div class="bg-black p-8 border-b border-white/10 last:border-0">
+              <h3 class="font-semibold mb-3 text-white">Can I integrate with GitHub, GitLab, or Bitbucket?</h3>
+              <p class="text-white/60 text-sm leading-relaxed">
+                Yes, Fragment integrates seamlessly with all major Git providers, allowing you to import, export, and sync your projects.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+       <!-- Footer -->
+       <footer class="border-t border-border">
+         <div class="container mx-auto py-12 px-4">
+           <div class="grid grid-cols-2 md:grid-cols-3 gap-8 mb-12">
+             <div>
+               <h3 class="text-xs font-semibold tracking-widest uppercase mb-4 text-muted-foreground">Product</h3>
+               <ul class="space-y-2">
+                 <li>
+                   <a href="#features" class="text-sm text-muted-foreground hover:text-foreground transition-colors">Features</a>
+                 </li>
+                <li>
+                  <a href="#" class="text-sm text-white/50 hover:text-white transition-colors">Integrations</a>
+                </li>
+                <li>
+                  <a href="#" class="text-sm text-white/50 hover:text-white transition-colors">Changelog</a>
+                </li>
+              </ul>
+            </div>
+
+            <div>
+              <h3 class="text-xs font-semibold tracking-widest uppercase mb-4 text-white/60">Resources</h3>
+              <ul class="space-y-2">
+                <li>
+                  <a href="#" class="text-sm text-white/50 hover:text-white transition-colors">Documentation</a>
+                </li>
+                <li>
+                  <a href="#" class="text-sm text-white/50 hover:text-white transition-colors">Support</a>
+                </li>
+                <li>
+                  <a href="#" class="text-sm text-white/50 hover:text-white transition-colors">Community</a>
+                </li>
+              </ul>
+            </div>
+            <div>
+              <h3 class="text-xs font-semibold tracking-widest uppercase mb-4 text-white/60">Legal</h3>
+              <ul class="space-y-2">
+                <li>
+                  <a href="#" class="text-sm text-white/50 hover:text-white transition-colors">Privacy</a>
+                </li>
+                <li>
+                  <a href="#" class="text-sm text-white/50 hover:text-white transition-colors">Terms</a>
+                </li>
+                <li>
+                  <a href="#" class="text-sm text-white/50 hover:text-white transition-colors">Security</a>
+                </li>
+              </ul>
+            </div>
+          </div>
+           <div class="pt-8 border-t border-border flex flex-col md:flex-row justify-between items-center gap-4">
+             <p class="text-xs text-muted-foreground">
+               © 2025 Fragment. All rights reserved.
+             </p>
+             <div class="text-xs text-muted-foreground font-heading">
+               &gt; Built with Go + Templ + HTMX
+             </div>
+           </div>
+        </div>
+      </footer>
+    </main>
+  }
+}

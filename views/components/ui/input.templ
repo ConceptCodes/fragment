@@ -1,0 +1,34 @@
+package ui
+
+
+type InputProps struct {
+	Type        string
+	Name        string
+	Value       string
+	Placeholder string
+	Class       string
+	Attrs       templ.Attributes
+}
+
+func getInputClasses(props InputProps) string {
+	baseClasses := "bg-black/50 border border-white/10 rounded-lg text-white placeholder-white/30 focus:outline-none focus:ring-1 focus:ring-violet-500/50 focus:border-violet-500/50 transition-colors"
+	
+	// Default padding/size
+	sizeClasses := "px-3 py-2 text-sm"
+
+	if props.Class != "" {
+		return baseClasses + " " + sizeClasses + " " + props.Class
+	}
+	return baseClasses + " " + sizeClasses
+}
+
+templ Input(props InputProps) {
+	<input
+		type={ props.Type }
+		name={ props.Name }
+		value={ props.Value }
+		placeholder={ props.Placeholder }
+		class={ getInputClasses(props) }
+		{ props.Attrs... }
+	/>
+}

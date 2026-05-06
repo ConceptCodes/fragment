@@ -1,0 +1,142 @@
+package views
+
+templ Page() {
+	<!DOCTYPE html>
+    <html lang="en" class="h-full bg-white antialiased">
+      <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Fragment - Collaborative IDE</title>
+
+        <link rel="stylesheet" href="/public/output.css"/>
+        <script src="https://unpkg.com/lucide@latest"></script>
+        <script src="https://cdn.tailwindcss.com"></script>
+        <script src="https://unpkg.com/htmx.org@1.9.10" defer></script>
+      </head>
+      <body class="min-h-screen flex flex-col">
+        { children... }
+        <div id="toast-container" class="fixed bottom-4 right-4 z-[100] flex flex-col gap-2 pointer-events-none"></div>
+      </body>
+      <style type="text/tailwindcss">
+        .toast {
+          @apply flex items-center gap-3 px-4 py-3 bg-zinc-900/90 backdrop-blur-md border border-white/10 rounded-xl shadow-2xl text-white min-w-[320px] pointer-events-auto;
+          animation: toast-in 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+          transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        
+        @keyframes toast-in {
+          from { transform: translateY(20px) scale(0.95); opacity: 0; }
+          to { transform: translateY(0) scale(1); opacity: 1; }
+        }
+
+        .toast-out {
+          transform: translateY(-20px) scale(0.95);
+          opacity: 0;
+        }
+
+        #toast-container > .toast:not(:last-child) {
+          @apply opacity-50 scale-95 -translate-y-2;
+          filter: blur(1px);
+        }
+      </style>
+	      <script>
+	        lucide.createIcons();
+
+	        function getCookie(name) {
+	          const value = `; ${document.cookie}`;
+	          const parts = value.split(`; ${name}=`);
+	          if (parts.length === 2) return parts.pop().split(';').shift();
+	          return null;
+	        }
+
+	        function getCSRFToken() {
+	          return getCookie('csrf_token');
+	        }
+
+	        function upsertCSRFTokenField(form) {
+	          if (!form) return;
+	          const method = (form.getAttribute('method') || 'GET').toUpperCase();
+	          if (!['POST', 'PUT', 'PATCH', 'DELETE'].includes(method)) return;
+
+	          const token = getCSRFToken();
+	          if (!token) return;
+
+	          let csrfField = form.querySelector('input[name="csrf_token"]');
+	          if (!csrfField) {
+	            csrfField = document.createElement('input');
+	            csrfField.type = 'hidden';
+	            csrfField.name = 'csrf_token';
+	            form.appendChild(csrfField);
+	          }
+	          csrfField.value = token;
+	        }
+
+	        function hydrateCSRFForms() {
+	          document.querySelectorAll('form').forEach(upsertCSRFTokenField);
+	        }
+
+	        window.getCSRFToken = getCSRFToken;
+
+	        document.addEventListener('DOMContentLoaded', hydrateCSRFForms);
+	        document.addEventListener('submit', (event) => {
+	          upsertCSRFTokenField(event.target);
+	        }, true);
+
+	        document.body.addEventListener('htmx:configRequest', (event) => {
+	          const token = getCSRFToken();
+	          if (token) {
+	            event.detail.headers['X-CSRF-Token'] = token;
+	          }
+	        });
+
+	        const toast = {
+          show(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toastEl = document.createElement('div');
+            toastEl.className = `toast`;
+            
+            let icon = '';
+            if (type === 'success') icon = '<i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>';
+            if (type === 'error') icon = '<i data-lucide="alert-circle" class="w-4 h-4 text-red-400"></i>';
+            
+            toastEl.innerHTML = `
+              <div class="flex-shrink-0">${icon}</div>
+              <span class="text-sm font-medium text-zinc-100">${message}</span>
+            `;
+            
+            container.appendChild(toastEl);
+            lucide.createIcons();
+
+            setTimeout(() => {
+              toastEl.classList.add('toast-out');
+              setTimeout(() => toastEl.remove(), 400);
+            }, 3000);
+          },
+          success(message) { this.show(message, 'success'); },
+          error(message) { this.show(message, 'error'); }
+        };
+
+        function copyToClipboard(text) {
+          if (!text) {
+            const shareUrl = document.getElementById('share-url');
+            text = shareUrl ? shareUrl.value : window.location.href;
+          }
+          
+          navigator.clipboard.writeText(text).then(() => {
+            toast.success('Link copied to clipboard');
+          }).catch((error) => {
+            console.error('Failed to copy to clipboard', error);
+            toast.error('Failed to copy link');
+          });
+        }
+
+        function toggleModal() {
+          const modal = document.getElementById('shareModal');
+          if (modal) {
+            modal.classList.toggle('hidden');
+            document.body.style.overflow = modal.classList.contains('hidden') ? 'auto' : 'hidden';
+          }
+        }
+    </script>
+	</html>
+}

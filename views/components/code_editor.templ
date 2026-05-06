@@ -1,0 +1,226 @@
+package components
+
+templ CodeEditor(sourceCode string, language string) {
+  <div class="flex-1 overflow-hidden bg-zinc-950/50 relative" id="editor-container" data-source-code={ sourceCode } data-language={ language }>
+    <!-- Monaco Editor will be mounted here -->
+    <div id="monaco-editor" class="w-full h-full"></div>
+    
+    <!-- Loading state -->
+    <div id="editor-loading" class="absolute inset-0 flex items-center justify-center bg-zinc-950">
+      <div class="flex items-center gap-3 text-white/40">
+        <svg class="animate-spin h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+        </svg>
+        <span class="text-xs font-medium uppercase tracking-wider">Loading Editor...</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Monaco Editor Loader -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.45.0/min/vs/loader.min.js"></script>
+  <script>
+    // Configure Monaco AMD loader
+    require.config({ 
+      paths: { 
+        'vs': 'https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.45.0/min/vs' 
+      }
+    });
+
+    // Map our language names to Monaco language IDs
+    const languageMap = {
+      'go': 'go',
+      'python': 'python',
+      'javascript': 'javascript',
+      'typescript': 'typescript',
+      'js': 'javascript',
+      'ts': 'typescript',
+      'py': 'python'
+    };
+
+    // Monaco Editor custom theme matching our design
+    const fragmentTheme = {
+      base: 'vs-dark',
+      inherit: true,
+      rules: [
+        { token: 'comment', foreground: '6b7280', fontStyle: 'italic' },
+        { token: 'keyword', foreground: 'c4b5fd' },
+        { token: 'string', foreground: 'a5f3fc' },
+        { token: 'number', foreground: 'f472b6' },
+        { token: 'type', foreground: '93c5fd' },
+        { token: 'type.identifier', foreground: '93c5fd' },
+        { token: 'function', foreground: '93c5fd' },
+        { token: 'variable', foreground: 'e4e4e7' },
+        { token: 'operator', foreground: 'fcd34d' },
+        { token: 'delimiter', foreground: '9ca3af' },
+        { token: 'delimiter.bracket', foreground: '9ca3af' },
+        { token: 'identifier', foreground: 'e4e4e7' },
+      ],
+      colors: {
+        'editor.background': '#09090b',
+        'editor.foreground': '#e4e4e7',
+        'editor.lineHighlightBackground': '#27272a40',
+        'editor.lineHighlightBorder': '#00000000',
+        'editor.selectionBackground': '#8b5cf640',
+        'editor.inactiveSelectionBackground': '#8b5cf620',
+        'editorCursor.foreground': '#a78bfa',
+        'editorLineNumber.foreground': '#52525b',
+        'editorLineNumber.activeForeground': '#a1a1aa',
+        'editor.selectionHighlightBackground': '#8b5cf620',
+        'editorIndentGuide.background': '#27272a',
+        'editorIndentGuide.activeBackground': '#3f3f46',
+        'editorGutter.background': '#09090b',
+        'editorWidget.background': '#18181b',
+        'editorWidget.border': '#27272a',
+        'editorSuggestWidget.background': '#18181b',
+        'editorSuggestWidget.border': '#27272a',
+        'editorSuggestWidget.foreground': '#e4e4e7',
+        'editorSuggestWidget.selectedBackground': '#27272a',
+        'editorSuggestWidget.highlightForeground': '#a78bfa',
+        'editorHoverWidget.background': '#18181b',
+        'editorHoverWidget.border': '#27272a',
+        'minimap.background': '#09090b',
+        'minimapSlider.background': '#8b5cf620',
+        'minimapSlider.hoverBackground': '#8b5cf640',
+        'minimapSlider.activeBackground': '#8b5cf660',
+        'scrollbarSlider.background': '#52525b40',
+        'scrollbarSlider.hoverBackground': '#52525b80',
+        'scrollbarSlider.activeBackground': '#52525ba0',
+        'list.hoverBackground': '#27272a',
+        'list.focusBackground': '#3f3f46',
+      }
+    };
+
+    // Get language and source code from data attributes
+    const editorContainer = document.getElementById('editor-container');
+    const initialCode = editorContainer.dataset.sourceCode;
+    const editorLanguage = languageMap[editorContainer.dataset.language] || 'typescript';
+
+    // Load Monaco Editor
+    require(['vs/editor/editor.main'], function() {
+      // Hide loading state
+      const loadingEl = document.getElementById('editor-loading');
+      if (loadingEl) {
+        loadingEl.style.display = 'none';
+      }
+
+      // Define custom theme
+      monaco.editor.defineTheme('fragment', fragmentTheme);
+
+      // Create editor instance
+      const editor = monaco.editor.create(document.getElementById('monaco-editor'), {
+        value: initialCode,
+        language: editorLanguage,
+        theme: 'fragment',
+        fontFamily: '"IBM Plex Mono", ui-monospace, SFMono-Regular, monospace',
+        fontSize: 13,
+        lineHeight: 22,
+        padding: { top: 16, bottom: 16 },
+        minimap: {
+          enabled: true,
+          scale: 1,
+          showSlider: 'mouseover',
+          renderCharacters: false,
+          maxColumn: 80,
+        },
+        scrollbar: {
+          vertical: 'visible',
+          horizontal: 'visible',
+          useShadows: false,
+          verticalScrollbarSize: 10,
+          horizontalScrollbarSize: 10,
+        },
+        lineNumbers: 'on',
+        lineNumbersMinChars: 4,
+        glyphMargin: false,
+        folding: true,
+        foldingHighlight: true,
+        showFoldingControls: 'mouseover',
+        bracketPairColorization: {
+          enabled: true,
+        },
+        guides: {
+          indentation: true,
+          bracketPairs: true,
+          highlightActiveIndentation: true,
+        },
+        renderLineHighlight: 'all',
+        renderWhitespace: 'selection',
+        cursorBlinking: 'smooth',
+        cursorSmoothCaretAnimation: 'on',
+        smoothScrolling: true,
+        mouseWheelZoom: true,
+        wordWrap: 'off',
+        automaticLayout: true,
+        tabSize: 2,
+        insertSpaces: true,
+        formatOnPaste: true,
+        formatOnType: true,
+        suggestOnTriggerCharacters: true,
+        acceptSuggestionOnEnter: 'on',
+        quickSuggestions: {
+          other: true,
+          comments: false,
+          strings: true,
+        },
+        parameterHints: {
+          enabled: true,
+        },
+        hover: {
+          enabled: true,
+          delay: 300,
+        },
+        find: {
+          addExtraSpaceOnTop: false,
+          autoFindInSelection: 'multiline',
+          seedSearchStringFromSelection: 'selection',
+        },
+        contextmenu: true,
+        copyWithSyntaxHighlighting: true,
+        links: true,
+        colorDecorators: true,
+        lightbulb: {
+          enabled: true,
+        },
+      });
+
+      // Store editor reference globally
+      window.monacoEditor = editor;
+
+      // Initialize autocomplete (ES6 module)
+      import('/public/js/monaco-autocomplete.js')
+        .then((module) => {
+          const monacoAutocomplete = module.default;
+          monacoAutocomplete.init(editor);
+          console.log('AI Autocomplete initialized');
+        })
+        .catch((error) => {
+          console.warn('Failed to load autocomplete:', error);
+        });
+
+      // Handle window resize
+      window.addEventListener('resize', () => {
+        editor.layout();
+      });
+
+      // Dispatch custom event when editor is ready
+      window.dispatchEvent(new CustomEvent('monaco-ready', { detail: { editor } }));
+    });
+  </script>
+  
+  <!-- Autocomplete Ghost Text Styling -->
+  <style>
+    /* Ghost text for inline AI suggestions */
+    .autocomplete-ghost-text {
+      color: rgba(255, 255, 255, 0.35) !important;
+      font-style: italic;
+      opacity: 0.8;
+    }
+    
+    /* Ensure ghost text is visible but subtle */
+    .monaco-editor .view-overlays .autocomplete-ghost-text::after {
+      color: rgba(255, 255, 255, 0.35);
+      font-style: italic;
+    }
+  </style>
+}

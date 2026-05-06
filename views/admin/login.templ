@@ -1,0 +1,57 @@
+package admin
+
+import "github.com/conceptcodes/fragment-go/views"
+
+templ Login(err string) {
+	@views.Page() {
+		<div class="min-h-screen flex items-center justify-center bg-black text-white font-mono relative overflow-hidden">
+			<!-- Background decoration -->
+			<div class="absolute inset-0 dot-grid opacity-20"></div>
+			
+			<div class="w-full max-w-md p-8 bg-zinc-900/50 backdrop-blur-xl border border-white/10 rounded-2xl shadow-2xl relative z-10">
+				<div class="text-center mb-8">
+					<div class="inline-block mb-4">
+						<span class="text-xs font-semibold tracking-widest uppercase text-purple-400 border border-purple-500/20 bg-purple-500/10 px-3 py-1 rounded-full">
+							// restricted_access
+						</span>
+					</div>
+					<h1 class="text-2xl font-bold tracking-tight">Admin Login</h1>
+					<p class="text-white/40 text-sm mt-2">Enter credentials to access the control panel</p>
+				</div>
+
+				if err != "" {
+					<div class="mb-6 p-4 bg-red-500/10 border border-red-500/20 rounded-lg text-red-400 text-sm flex items-center gap-2">
+						<i data-lucide="alert-circle" class="w-4 h-4"></i>
+						{ err }
+					</div>
+				}
+
+				<form action="/admin/login" method="POST" class="space-y-4">
+					<div>
+						<label class="block text-xs uppercase tracking-widest text-white/60 mb-2">Email</label>
+						<input type="email" name="email" required 
+							class="w-full bg-black/50 border border-white/10 rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-purple-500/50 focus:ring-1 focus:ring-purple-500/50 transition-all"
+							placeholder="admin@example.com" />
+					</div>
+					
+					<div>
+						<label class="block text-xs uppercase tracking-widest text-white/60 mb-2">Password</label>
+						<input type="password" name="password" required 
+							class="w-full bg-black/50 border border-white/10 rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-purple-500/50 focus:ring-1 focus:ring-purple-500/50 transition-all"
+							placeholder="••••••••" />
+					</div>
+
+					<button type="submit" class="w-full bg-white text-black font-semibold text-sm h-10 rounded-lg hover:bg-white/90 transition-colors mt-6 uppercase tracking-widest">
+						Authenticate
+					</button>
+				</form>
+				
+				<div class="mt-8 text-center">
+					<a href="/" class="text-xs text-white/40 hover:text-white transition-colors">
+						&larr; Return to main site
+					</a>
+				</div>
+			</div>
+		</div>
+	}
+}

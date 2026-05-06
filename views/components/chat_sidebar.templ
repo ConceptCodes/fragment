@@ -1,0 +1,149 @@
+package components
+
+import "github.com/conceptcodes/fragment-go/views/components/ui"
+import "github.com/conceptcodes/fragment-go/internal/models"
+import "strings"
+import "time"
+
+templ ChatSidebar(chatHistory []models.ChatMessage) {
+  <aside id="chat-sidebar" class="w-80 border-l border-white/10 shrink-0 bg-black/40 flex flex-col transition-all duration-300">
+    <div class="h-12 flex items-center justify-between px-4 border-b border-white/10 shrink-0">
+      <div class="flex items-center gap-2">
+        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-violet-400">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+        </svg>
+        <span class="text-xs font-semibold tracking-widest uppercase text-white/50">Chat</span>
+      </div>
+      <div class="flex items-center gap-1">
+        @ui.Button(ui.ButtonProps{
+            Variant: ui.ButtonVariantIcon,
+            Size: ui.ButtonSizeSm,
+            Class: "text-white/30 hover:text-white/60",
+            Attrs: templ.Attributes{"id": "close-chat", "onclick": "toggleChat()", "title": "Collapse Chat"},
+        }) {
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        }
+      </div>
+    </div>
+    
+    <!-- Chat Messages -->
+    <div id="chat-messages" class="flex-1 overflow-y-auto p-4 space-y-4 scrollbar-thin scrollbar-thumb-white/10 hover:scrollbar-thumb-white/20">
+      if len(chatHistory) == 0 {
+        <div class="chat-empty flex items-center justify-center h-full text-white/30 text-xs">
+          No messages yet. Start the conversation!
+        </div>
+      } else {
+        for _, msg := range chatHistory {
+          <div class="flex items-start gap-3">
+            @ui.Avatar(ui.AvatarProps{
+                Initials: getInitials(msg.Username),
+                Size: ui.AvatarSizeMd,
+                Color: getAvatarColor(msg.Username),
+                Class: "border",
+            })
+            <div class="space-y-1">
+              <div class="flex items-center gap-2">
+                <span class="text-[11px] font-bold text-white/90">{ msg.Username }</span>
+                <span class="text-[9px] text-white/30">{ formatTime(msg.Timestamp) }</span>
+              </div>
+              <p class="text-[11px] leading-relaxed text-white/70 bg-white/5 rounded-lg rounded-tl-none p-2 border border-white/5">{ msg.Message }</p>
+            </div>
+          </div>
+        }
+      }
+    </div>
+    
+    <!-- Chat Input Area -->
+    <div class="p-3 border-t border-white/10 bg-black/20">
+      <div class="relative flex flex-col gap-2">
+        <div class="flex items-center gap-2">
+           @ui.Input(ui.InputProps{
+               Type: "text",
+               Name: "username",
+               Placeholder: "Name",
+               Class: "w-16 h-7 px-2 py-1 text-[10px] bg-white/5",
+               Attrs: templ.Attributes{"id": "chat-username"},
+           })
+           <div class="flex-1 h-px bg-white/5"></div>
+        </div>
+        <div class="relative items-center flex">
+          @ui.Input(ui.InputProps{
+              Type: "text",
+              Name: "message",
+              Placeholder: "Type a message...",
+              Class: "w-full pl-3 pr-10 py-2 bg-white/5 text-xs rounded-lg",
+              Attrs: templ.Attributes{"id": "chat-input-msg"},
+          })
+          <div class="absolute right-1.5 flex items-center">
+              @ui.Button(ui.ButtonProps{
+                  Variant: ui.ButtonVariantGhost,
+                  Size: ui.ButtonSizeSm,
+                  Class: "p-1.5 text-violet-400 hover:text-violet-300 transition-colors hover:bg-transparent",
+                  Attrs: templ.Attributes{"id": "send-chat-msg"},
+              }) {
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="22" y1="2" x2="11" y2="13"></line>
+                  <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                </svg>
+              }
+          </div>
+        </div>
+        <div class="flex items-center justify-between px-1">
+          <span class="text-[9px] text-white/20">Press Enter to send</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+}
+
+// Helper function to get initials from username
+func getInitials(username string) string {
+  if len(username) == 0 {
+    return "??"
+  }
+  parts := strings.Split(username, " ")
+  if len(parts) >= 2 {
+    return strings.ToUpper(string(parts[0][0]) + string(parts[1][0]))
+  }
+  if len(username) >= 2 {
+    return strings.ToUpper(username[0:2])
+  }
+  return strings.ToUpper(username[0:1] + "?")
+}
+
+// Helper function to get consistent avatar color based on username
+func getAvatarColor(username string) string {
+  // Simple hash to get consistent color
+  hash := 0
+  for i := 0; i < len(username); i++ {
+    hash = int(username[i]) + ((hash << 5) - hash)
+  }
+  
+  colors := []string{
+    "bg-blue-500/20 text-blue-400 border-blue-500/30",
+    "bg-green-500/20 text-green-400 border-green-500/30", 
+    "bg-purple-500/20 text-purple-400 border-purple-500/30",
+    "bg-amber-500/20 text-amber-400 border-amber-500/30",
+    "bg-rose-500/20 text-rose-400 border-rose-500/30",
+    "bg-cyan-500/20 text-cyan-400 border-cyan-500/30",
+  }
+  
+  index := abs(hash) % len(colors)
+  return colors[index]
+}
+
+// Helper function for absolute value
+func abs(x int) int {
+  if x < 0 {
+    return -x
+  }
+  return x
+}
+
+// Helper function to format timestamp
+func formatTime(t time.Time) string {
+  return t.Format("3:04 PM")
+}

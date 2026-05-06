@@ -1,0 +1,159 @@
+package components
+
+import (
+  "github.com/conceptcodes/fragment-go/internal/models"
+  "github.com/conceptcodes/fragment-go/views/components/ui"
+  "fmt"
+)
+
+templ TerminalPanel(language string, history []models.TerminalCommand) {
+  <div id="terminal-panel-container" class="h-48 border-t border-white/10 flex flex-col bg-black/60 shrink-0 transition-all duration-300">
+    <!-- Terminal Header -->
+    <div class="h-8 flex items-center justify-between px-3 border-b border-white/10 bg-black/40">
+      <div class="flex items-center gap-3">
+        <!-- Terminal tab -->
+        <div class="flex items-center gap-1.5 px-2 py-1 text-[10px] font-medium uppercase tracking-wider text-white bg-white/10 rounded-sm">
+          <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="4 17 10 11 4 5"></polyline>
+            <line x1="12" y1="19" x2="20" y2="19"></line>
+          </svg>
+          Terminal
+        </div>
+      </div>
+
+      <!-- Terminal actions -->
+      <div class="flex items-center gap-1">
+        @ui.Button(ui.ButtonProps{
+            Variant: ui.ButtonVariantIcon,
+            Size: ui.ButtonSizeSm,       // "p-1.5" vs original "p-1". Might be slightly larger. It's fine.
+            Class: "text-white/30 hover:text-white/60 hover:bg-white/10 group relative p-1", // Force p-1 to match previous style if needed, or stick to standard. Let's force p-1 for consistency with prev.
+            Attrs: templ.Attributes{"onclick": "copyTerminalOutput()", "title": "Copy Output"},
+        }) {
+          <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-zinc-800 text-white text-[10px] rounded opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity whitespace-nowrap z-50 shadow-xl border border-white/10">Copy Output</span>
+        }
+        
+        @ui.Button(ui.ButtonProps{
+            Variant: ui.ButtonVariantIcon,
+            Size: ui.ButtonSizeSm,
+            Class: "text-white/30 hover:text-white/60 hover:bg-white/10 group relative p-1",
+            Attrs: templ.Attributes{"onclick": "clearTerminalOutput()", "title": "Clear"},
+        }) {
+          <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 6h18"></path>
+            <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path>
+          </svg>
+          <span class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-zinc-800 text-white text-[10px] rounded opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity whitespace-nowrap z-50 shadow-xl border border-white/10">Clear</span>
+        }
+
+        @ui.Button(ui.ButtonProps{
+            Variant: ui.ButtonVariantIcon,
+            Size: ui.ButtonSizeSm,
+            Class: "text-white/30 hover:text-white/60 hover:bg-white/10 group relative p-1",
+            Attrs: templ.Attributes{"id": "terminal-maximize-btn", "onclick": "toggleTerminalMaximize()", "title": "Maximize"},
+        }) {
+          <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 3 21 3 21 9"></polyline>
+            <polyline points="9 21 3 21 3 15"></polyline>
+            <line x1="21" y1="3" x2="14" y2="10"></line>
+            <line x1="3" y1="21" x2="10" y2="14"></line>
+          </svg>
+          <span class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-zinc-800 text-white text-[10px] rounded opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity whitespace-nowrap z-50 shadow-xl border border-white/10">Maximize</span>
+        }
+      </div>
+    </div>
+
+    <!-- Terminal Content -->
+    <div id="console-output" class="flex-1 overflow-auto p-3 font-mono text-xs whitespace-pre-wrap">
+      <div class="space-y-1">
+        <div class="text-white/40">
+          <span class="text-violet-400">Fragment</span> <span class="text-white/30">v1.0.0</span>
+        </div>
+        <div class="text-white/30 text-[10px]">
+          Ready to run { language } code. Press the Run button to execute.
+        </div>
+        
+        <!-- History -->
+        for _, cmd := range history {
+          <div class="console-line input">
+            <span class="text-white/20">[{ cmd.Username }]</span> $ { cmd.Command }
+          </div>
+          if cmd.Output != "" {
+            <div class="console-line output">{ cmd.Output }</div>
+          }
+          if cmd.ExitCode != 0 {
+            <div class="console-line error">Process exited with code { fmt.Sprint(cmd.ExitCode) }</div>
+          }
+        }
+      </div>
+    </div>
+    
+    <!-- Hidden input for runtime compatibility -->
+    <input type="text" id="console-input" class="hidden" />
+
+    <style type="text/css">
+      .console-line { margin-bottom: 2px; }
+      .console-line.output { color: rgba(255, 255, 255, 0.9); }
+      .console-line.error { color: #f87171; }
+      .console-line.input { color: #34d399; font-weight: bold; }
+    </style>
+
+    <script>
+      function copyTerminalOutput() {
+        const output = document.getElementById('console-output');
+        if (output) {
+          const text = output.innerText;
+          navigator.clipboard.writeText(text).then(() => {
+            if (window.toast) {
+              window.toast.success('Terminal output copied to clipboard');
+            }
+          }).catch(err => {
+            console.error('Failed to copy text: ', err);
+            if (window.toast) {
+              window.toast.error('Failed to copy output');
+            }
+          });
+        }
+      }
+
+      function clearTerminalOutput() {
+        const output = document.getElementById('console-output');
+        if (output) {
+          output.innerHTML = '';
+          if (window.consoleManager) window.consoleManager.clear();
+        }
+      }
+
+      function toggleTerminalMaximize() {
+        const container = document.getElementById('terminal-panel-container');
+        const editor = document.getElementById('editor-container');
+        const btn = document.getElementById('terminal-maximize-btn');
+        const tooltip = btn.querySelector('span');
+        
+        const isMaximized = container.classList.contains('flex-1');
+        
+        if (isMaximized) {
+          container.classList.remove('flex-1');
+          container.classList.add('h-48');
+          if (editor) editor.classList.remove('hidden');
+          tooltip.textContent = 'Maximize';
+          btn.setAttribute('title', 'Maximize');
+        } else {
+          container.classList.add('flex-1');
+          container.classList.remove('h-48');
+          if (editor) editor.classList.add('hidden');
+          tooltip.textContent = 'Restore';
+          btn.setAttribute('title', 'Restore');
+        }
+        
+        // Trigger monaco layout if maximizing/minimizing
+        if (window.monacoEditor) {
+          setTimeout(() => window.monacoEditor.layout(), 100);
+        }
+      }
+    </script>
+  </div>
+}

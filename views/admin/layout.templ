@@ -1,0 +1,49 @@
+package admin
+
+import "github.com/conceptcodes/fragment-go/views"
+
+templ Layout(activePage string, content templ.Component) {
+	@views.Page() {
+		<div class="flex h-screen bg-black text-white font-mono">
+			<!-- Admin Sidebar -->
+			<aside class="w-64 border-r border-white/10 flex flex-col">
+				<div class="h-14 flex items-center px-6 border-b border-white/10">
+					<span class="text-sm font-semibold tracking-widest uppercase text-purple-400">&gt; admin_panel</span>
+				</div>
+				
+				<nav class="flex-1 py-6 px-4 space-y-2">
+					<a href="/admin/dashboard" class={ "block px-4 py-2 text-sm rounded-md transition-colors", 
+						templ.KV("bg-white/10 text-white", activePage == "dashboard"),
+						templ.KV("text-white/60 hover:text-white hover:bg-white/5", activePage != "dashboard") }>
+						Dashboard
+					</a>
+					<a href="/admin/users" class={ "block px-4 py-2 text-sm rounded-md transition-colors",
+						templ.KV("bg-white/10 text-white", activePage == "users"),
+						templ.KV("text-white/60 hover:text-white hover:bg-white/5", activePage != "users") }>
+						User Management
+					</a>
+				</nav>
+
+				<div class="p-4 border-t border-white/10">
+					<div class="text-xs text-white/40 mb-2 px-2">admin@system</div>
+					<form action="/admin/logout" method="POST">
+						<button type="submit" class="w-full text-left px-4 py-2 text-sm text-red-400 hover:bg-red-500/10 rounded-md transition-colors">
+							Logout
+						</button>
+					</form>
+				</div>
+			</aside>
+
+			<!-- Main Content -->
+			<main class="flex-1 overflow-auto bg-zinc-950">
+				<header class="h-14 border-b border-white/10 flex items-center px-8 bg-black/50 backdrop-blur sticky top-0 z-10">
+					<h1 class="text-sm font-semibold tracking-wide text-white/80">{ activePage }</h1>
+				</header>
+				
+				<div class="p-8">
+					@content
+				</div>
+			</main>
+		</div>
+	}
+}
